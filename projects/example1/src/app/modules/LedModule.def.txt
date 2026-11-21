@@ -1,0 +1,7 @@
+# Module definition for kojin, next to the module's header (included by kojin.def.txt).
+
+$Module app::LedModule
+    $Start
+    $Timeouts
+    messages::ButtonClicked
+    messages::SetBlinkInterval

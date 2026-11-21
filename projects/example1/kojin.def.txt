@@ -1,0 +1,15 @@
+# example1: modules and the messages they receive, input for kojin (generate-kojin.bat).
+# The $IncludePath folders must match the include directories in CMake.
+
+$Config config/
+$Kojin src/app/kojin/
+$IncludePath src/
+$IncludePath ./
+
+$Group HighPrioModules
+$Include src/app/modules/ButtonModule.def.txt
+$Include src/app/modules/HighPrioTextModule.def.txt
+
+$Group LowPrioModules
+$Include src/app/modules/ConsoleModule.def.txt
+$Include src/app/modules/LedModule.def.txt

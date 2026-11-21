@@ -1,0 +1,13 @@
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include "gnd/internal/AssertHandler.h"
+
+namespace gnd::internal {
+	void core_assert_hook(config::ScopeId const scopeId, std::uint32_t const arg) noexcept {
+		static_cast<void>(std::fprintf(stderr, "ASSERT scope=%lu arg=%lu\n", static_cast<unsigned long>(scopeId),
+		                               static_cast<unsigned long>(arg)));
+		std::abort();
+	}
+} // namespace gnd::internal

@@ -1,0 +1,178 @@
+{
+  "device": "stm32h533",
+  "generator": "extern/ralgen/gen_ral.py",
+  "svd": {
+    "file": "STM32H533.svd",
+    "sha256": "24529acdeef76111221bb06d7eaa7ecf858086848d88a960671ad801d1c35c3f"
+  },
+  "instances": {
+    "EXTI": {
+      "periph": "exti",
+      "type": "stm32::exti::Exti",
+      "header": "periph/exti/Exti.h",
+      "address": "0x44022000"
+    },
+    "FLASH": {
+      "periph": "flash",
+      "type": "stm32::flash::Flash",
+      "header": "periph/flash/Flash.h",
+      "address": "0x40022000"
+    },
+    "GPDMA1": {
+      "periph": "gpdma",
+      "type": "stm32::gpdma::Gpdma",
+      "header": "periph/gpdma/Gpdma.h",
+      "address": "0x40020000"
+    },
+    "GPDMA2": {
+      "periph": "gpdma",
+      "type": "stm32::gpdma::Gpdma",
+      "header": "periph/gpdma/Gpdma.h",
+      "address": "0x40021000"
+    },
+    "GPIOA": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42020000"
+    },
+    "GPIOB": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42020400"
+    },
+    "GPIOC": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42020800"
+    },
+    "GPIOD": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42020C00"
+    },
+    "GPIOE": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42021000"
+    },
+    "GPIOF": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42021400"
+    },
+    "GPIOG": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42021800"
+    },
+    "GPIOH": {
+      "periph": "gpio",
+      "type": "stm32::gpio::Gpio",
+      "header": "periph/gpio/Gpio.h",
+      "address": "0x42021C00"
+    },
+    "I2C1": {
+      "periph": "i2c",
+      "type": "stm32::i2c::I2c",
+      "header": "periph/i2c/I2c.h",
+      "address": "0x40005400"
+    },
+    "I2C2": {
+      "periph": "i2c",
+      "type": "stm32::i2c::I2c",
+      "header": "periph/i2c/I2c.h",
+      "address": "0x40005800"
+    },
+    "I2C3": {
+      "periph": "i2c",
+      "type": "stm32::i2c::I2c",
+      "header": "periph/i2c/I2c.h",
+      "address": "0x44002800"
+    },
+    "ICACHE": {
+      "periph": "icache",
+      "type": "stm32::icache::Icache",
+      "header": "periph/icache/Icache.h",
+      "address": "0x40030400"
+    },
+    "PWR": {
+      "periph": "pwr",
+      "type": "stm32::pwr::Pwr",
+      "header": "periph/pwr/Pwr.h",
+      "address": "0x44020800"
+    },
+    "RCC": {
+      "periph": "rcc",
+      "type": "stm32::rcc::Rcc",
+      "header": "periph/rcc/Rcc.h",
+      "address": "0x44020C00"
+    },
+    "TIM2": {
+      "periph": "tim2",
+      "type": "stm32::tim2::Tim2",
+      "header": "periph/tim2/Tim2.h",
+      "address": "0x40000000"
+    },
+    "TIM3": {
+      "periph": "tim3",
+      "type": "stm32::tim3::Tim3",
+      "header": "periph/tim3/Tim3.h",
+      "address": "0x40000400"
+    },
+    "TIM4": {
+      "periph": "tim3",
+      "type": "stm32::tim3::Tim3",
+      "header": "periph/tim3/Tim3.h",
+      "address": "0x40000800"
+    },
+    "TIM5": {
+      "periph": "tim2",
+      "type": "stm32::tim2::Tim2",
+      "header": "periph/tim2/Tim2.h",
+      "address": "0x40000C00"
+    },
+    "UART4": {
+      "periph": "usart",
+      "type": "stm32::usart::Usart",
+      "header": "periph/usart/Usart.h",
+      "address": "0x40004C00"
+    },
+    "UART5": {
+      "periph": "usart",
+      "type": "stm32::usart::Usart",
+      "header": "periph/usart/Usart.h",
+      "address": "0x40005000"
+    },
+    "USART1": {
+      "periph": "usart",
+      "type": "stm32::usart::Usart",
+      "header": "periph/usart/Usart.h",
+      "address": "0x40013800"
+    },
+    "USART2": {
+      "periph": "usart",
+      "type": "stm32::usart::Usart",
+      "header": "periph/usart/Usart.h",
+      "address": "0x40004400"
+    },
+    "USART3": {
+      "periph": "usart",
+      "type": "stm32::usart::Usart",
+      "header": "periph/usart/Usart.h",
+      "address": "0x40004800"
+    },
+    "USART6": {
+      "periph": "usart",
+      "type": "stm32::usart::Usart",
+      "header": "periph/usart/Usart.h",
+      "address": "0x40006400"
+    }
+  }
+}

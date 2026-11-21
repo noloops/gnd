@@ -1,0 +1,22 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "nucleo-base",
+      "hidden": true,
+      "description": "arm-none-eabi-gcc aus dem PATH oder der STM32CubeCLT (STM32CLT_PATH)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${fileDir}/../arm-none-eabi-cortex-m33.cmake",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    { "name": "Debug", "displayName": "Debug", "inherits": "nucleo-base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
+    { "name": "Release", "displayName": "Release", "inherits": "nucleo-base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } }
+  ],
+  "buildPresets": [
+    { "name": "Debug", "configurePreset": "Debug" },
+    { "name": "Release", "configurePreset": "Release" }
+  ]
+}

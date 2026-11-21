@@ -1,0 +1,6 @@
+docs/.obsidian
+build/
+.vs/
+out/
+CMakeUserPresets.json
+.venv/

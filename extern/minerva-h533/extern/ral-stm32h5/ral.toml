@@ -1,0 +1,95 @@
+# Input of extern/ralgen/gen_ral.py: which peripherals of the SVD file the library of the family offers.
+#
+#   svd        the corrected SVD file, a copy from the repository svd (see svd/SOURCE.md)
+#   device     name of the device description devices/<device>.json
+#   namespace  root of the C++ namespaces: <namespace>::<periph>
+#
+#   [periph.<name>]   one peripheral (one register layout): namespace <namespace>::<name>, struct of the registers
+#                     <Name> (usart -> stm32::usart::Usart). The name is the start of the name of base, without
+#                     the index (USART1 -> usart, GPIOA -> gpio); with the index only where the family has
+#                     several layouts (tim1, tim2).
+#     base       the peripheral whose registers describe the layout
+#     instances  all instances; each must have the registers of base (derived or the same layout)
+#     reference  optional, for the comment of the generated header
+#     word_access  optional: the reference that allows 32-bit access to the registers that the SVD file has as
+#                  narrower (TIM: CR1, EGR, CCER, PSC are 16 bits); without it such registers are an error
+#     arrays     optional: repeated registers as arrays, only the first and the last element, e.g.
+#                [{ first = "CRR0", last = "CRR3" }] (registers) or [{ first = "C0", last = "C5" }] (groups of
+#                registers, e.g. the channels of GPDMA); gen_ral.py checks that the elements are the same. The
+#                members end with the range (CRR_0_3, C_0_5), enums and structs too unless they are the same
+#                in all arrays of the name (Crrx, Cxcr; Cxbr1_0_5 and Cxbr1_6_7)
+#
+# The selection here: the peripherals that gnd uses with its own drivers; tim2 and tim3 as the example of one
+# block with different widths (two types), icache as the example of a register array, gpdma (not used by gnd)
+# as the example of groups of registers with two arrays.
+
+svd = "svd/STM32H533.svd"
+device = "stm32h533"
+namespace = "stm32"
+
+[periph.usart]
+base = "USART1"
+instances = ["USART1", "USART2", "USART3", "UART4", "UART5", "USART6"]
+reference = "RM0481 chapter 56"
+
+[periph.i2c]
+base = "I2C1"
+instances = ["I2C1", "I2C2", "I2C3"]
+reference = "RM0481 chapter 53"
+
+[periph.gpio]
+base = "GPIOA"
+instances = ["GPIOA", "GPIOB", "GPIOC", "GPIOD", "GPIOE", "GPIOF", "GPIOG", "GPIOH"]
+reference = "RM0481 chapter 13"
+
+[periph.exti]
+base = "EXTI"
+instances = ["EXTI"]
+reference = "RM0481 chapter 18"
+
+[periph.tim2]
+base = "TIM2"
+instances = ["TIM2", "TIM5"]
+reference = "RM0481 chapter 44, 32-bit counter"
+word_access = "RM0481 44.5"
+
+[periph.tim3]
+base = "TIM3"
+instances = ["TIM3", "TIM4"]
+reference = "RM0481 chapter 44, 16-bit counter"
+word_access = "RM0481 44.5"
+
+[periph.icache]
+base = "ICACHE"
+instances = ["ICACHE"]
+reference = "RM0481 chapter 8"
+arrays = [{ first = "CRR0", last = "CRR3" }]
+
+[periph.rcc]
+base = "RCC"
+instances = ["RCC"]
+reference = "RM0481 chapter 11"
+
+[periph.flash]
+base = "FLASH"
+instances = ["FLASH"]
+reference = "RM0481 chapter 7"
+# FLASH_SECBB1Rx, FLASH_PRIVBB1Rx, FLASH_SECBB2Rx, FLASH_PRIVBB2Rx (x = 1 to 4) in RM0481 7.11
+arrays = [
+	{ first = "SECBB1R1", last = "SECBB1R4" },
+	{ first = "PRIVBB1R1", last = "PRIVBB1R4" },
+	{ first = "SECBB2R1", last = "SECBB2R4" },
+	{ first = "PRIVBB2R1", last = "PRIVBB2R4" },
+]
+
+[periph.pwr]
+base = "PWR"
+instances = ["PWR"]
+reference = "RM0481 chapter 10"
+
+[periph.gpdma]
+base = "GPDMA1"
+instances = ["GPDMA1", "GPDMA2"]
+reference = "RM0481 chapter 16"
+# only the channels 6 and 7 have TR3 and BR2 (2D addressing, RM0481 16.3.4)
+arrays = [{ first = "C0", last = "C5" }, { first = "C6", last = "C7" }]

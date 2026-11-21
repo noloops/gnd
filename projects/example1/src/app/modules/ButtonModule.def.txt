@@ -1,0 +1,5 @@
+# Module definition for kojin, next to the module's header (included by kojin.def.txt).
+
+$Module app::ButtonModule
+    $Timeouts
+    minerva::InputChanged

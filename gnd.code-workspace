@@ -1,0 +1,34 @@
+{
+	// Ein Workspace-Ordner pro CMake-Projekt. "gnd" ist kein CMake-Projekt (kein CMakeLists.txt),
+	// nur ein Browser fuer lib/, cmake/, docs/.
+	//
+	// CMake-Tab: Folder waehlen -> Preset -> Build.
+	// - PC-Projekte (pc_basic, exampleN/sim, exampleN/tests, gnd_tests, minerva_tests): MSVC, nur Debug, Debuggen mit F5.
+	// - example1, example2: arm-none-eabi (Nucleo-H533RE), Flashen und Debuggen mit F5.
+	"folders": [
+		{ "name": "gnd",           "path": "." },
+		{ "name": "pc_basic",      "path": "projects/pc_basic" },
+		{ "name": "example1",      "path": "projects/example1/h533" },
+		{ "name": "example1_sim",  "path": "projects/example1/sim" },
+		{ "name": "example1_tests","path": "projects/example1/tests" },
+		{ "name": "example2",      "path": "projects/example2/h533" },
+		{ "name": "example2_sim",  "path": "projects/example2/sim" },
+		{ "name": "example2_tests","path": "projects/example2/tests" },
+		{ "name": "gnd_tests",     "path": "projects/gnd_tests" },
+		{ "name": "minerva_tests", "path": "projects/minerva_tests" }
+	],
+	"settings": {
+		// ST-Extension: kein STM32Cube-Projekt-Setup-Prompt.
+		"stm32cube-ide-build-cmake.ignoreCubeProjectDiscovery": true,
+		// Jedes Projekt hat eigene CMakePresets.json.
+		"cmake.useCMakePresets": "always",
+		// Aktives Projekt wechselt nicht mit dem geoeffneten Editor.
+		"cmake.autoSelectActiveFolder": false,
+		"stm32cube-ide-clangd.path": "cube",
+		"stm32cube-ide-clangd.arguments": [
+			"starm-clangd",
+			"--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gcc*",
+			"--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-g++*"
+		]
+	}
+}

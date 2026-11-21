@@ -1,0 +1,8 @@
+{
+	// Der Root-Ordner ist kein CMake-Projekt; die Projekte sind eigene Workspace-Ordner.
+	"cmake.ignoreCMakeListsMissing": true,
+	"cmake.cmakePath": "cube-cmake",
+	"cmake.configureArgs": [
+		"-DCMAKE_COMMAND=cube-cmake"
+	]
+}

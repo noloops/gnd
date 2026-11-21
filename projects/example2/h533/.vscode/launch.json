@@ -1,0 +1,19 @@
+{
+	// Flashen und Debuggen auf dem Nucleo-H533RE: ST VS Code Extension (stlinkgdbtarget).
+	// Vor dem Debuggen: CMake Tools -> Preset "Debug" -> Build.
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "stlinkgdbtarget",
+			"request": "launch",
+			"name": "Debug Nucleo-H533RE",
+			"cwd": "${workspaceFolder}",
+			"runEntry": "main",
+			"imagesAndSymbols": [
+				{
+					"imageFileName": "${command:cmake.launchTargetPath}"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,10 @@
+# Module definition for kojin, next to the module's header (included by kojin.def.txt).
+# The generator knows no inheritance: timeouts, signals and the handlers inherited from SensorModule
+# are listed here as well.
+
+$Module app::Lps22dfModule
+    $Start
+    $Timeouts
+    $Signals
+    messages::SetMeasurementEnabled
+    messages::SetMeasurementInterval

@@ -1,0 +1,11 @@
+# Module definition for kojin, next to the module's header (included by kojin.def.txt).
+
+$Module app::ConsoleModule
+    $Start
+    minerva::SerialRx
+    messages::MeasurementChanged
+    messages::TemperatureMeasured
+    messages::PressureMeasured
+    messages::HumidityMeasured
+    messages::MotionMeasured
+    messages::SensorFailed

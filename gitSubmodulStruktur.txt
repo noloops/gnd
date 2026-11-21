@@ -1,0 +1,73 @@
+Hier ein Vorschlag für die generelle Ordner-Struktur der git-subodule:
+git-submodule
+│
+├── src                     # Plattformunabhängig
+│   ├── FaccadeA
+│   │   ├── FacadeA1.h       # Statische Fassade
+│   │   └── ...
+│   │
+│   └── LibA
+│       ├── ClassA.h
+│       ├── ClassA.cpp
+│       └── ...
+│
+├── tests                  # Unit-Tests und Mock-Objekte
+│   ├── mocks
+│   └── ...
+│
+└── targets                # Plattformabhängig
+    └── h533
+        ├── FacadeA
+        │   ├── FacadeA1.cpp
+        │   └── ...
+        │
+        └── LibB           # Plattformabhängige Klassen-Bibliothek
+            ├── DrvX.h
+            ├── DrvX.cpp
+            └── ...
+ 
+inklude-pfade sind:
+git-submodule/src/
+git-submodule/targets/h533/
+
+In CMake können mit Target-Injection als Konvention zwei targets definiert werden, z.B. ${CMAKE_PROJECT_TARGET} und ${CMAKE_PROJECT_COMMON}, damit lässt sich verhindern, dass in der applikation files aus h533 inkludiert werden können.
+Mit Target-Injection wird dabei davon ausgegangen, dass das Haupt-CMakeLists sich um die dependencies der Targets kümmert, das Pattern in den submodulen ist einfach.
+target_sources(${CMAKE_PROJECT_COMMON} PRIVATE 
+
+Die git-submodule enthalten in vielen Fällen tests und cmakelists.txt, dennoch können die tests nicht self-contained ausgeführt werden, da die dependensies über target-injection dazu fehlen! Stattdessen werden im Produkt-Repo alle tests ausgeführt.
+
+Konkrete Submodule-Ordnerstrukturen:
+
+gnd
+│
+├── src                     # Plattformunabhängig
+│   └── gnd
+│       ├── CriticalSection.h
+│       ├── Status.h
+│       └── ...
+│
+└── tests
+    ├── mocks
+    │   ├── CriticalSectionMock.cpp # Wird sonst als Hook in der App implementiert
+    └── ...
+
+
+minerva
+│
+└── src                     # Plattformunabhängig
+    └── minerva
+        ├── Dispatcher.h
+        ├── DriverMsgs.h
+        └── UniqueEnumQueue.h
+
+
+minerva-h533
+│                          # Aktuell kein plattform-unabhängiger Code (und deshalb keine Tests)
+│
+└── targets                # Plattformabhängig
+    └── h533
+        └── minerva
+            └── drv            # Plattformabhängige Klassen-Bibliothek (namespace minerva::drv)
+                ├── ExtiInput.h
+                ├── ExtiInput.cpp
+                └── ...

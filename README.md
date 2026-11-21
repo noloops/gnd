@@ -1,0 +1,96 @@
+# gnd
+
+Ein schlankes, platform-unabhängiges C++17-Framework für Bare-Metal-Firmware, ausgerichtet auf MISRA C++:2023. Es braucht keine GUI-Tools und keine Code-Generierung; der optionale Python-Generator kojin (`extern/kojin/`) erzeugt auf Wunsch die TypeId-Registrierung und die Verteilung der Messages an die Module.
+
+| Baustein | Header | Zweck |
+|---|---|---|
+| Asserts | `gnd/GndAsserts.h` | `gnd_assert(condition, GndAssertId)` u.a.; immer aktiv, Hook in der Applikation; jedes Modul hat eigene Asserts mit Präfix und Scope (z.B. `app_assert`) |
+| Status | `gnd/Status.h` | Fehlerbehandlung ohne Exceptions (Kaskaden-Pattern mit Prüfpflicht) |
+| Typ-IDs | `gnd/TypeId.h` | 16-Bit-IDs für POD-Typen, Eindeutigkeitsprüfung zur Compile-Zeit |
+| RawMsg | `gnd/RawMsg.h` | Typunabhängige Sicht auf eine Message; `makeRawMsg()` prüft den Message-Typ beim Kompilieren |
+| MessageBuffer | `gnd/buffer/MessageBuffer.h` | Bipartite Buffer für Messages als `RawMsg` (mehrere Producer, ein Consumer) |
+| SignalBuffer | `gnd/buffer/SignalBuffer.h` | Buffer für Signale (Empfänger + SignalId) ohne Payload |
+| IdleGuard | `gnd/buffer/IdleGuard.h` | Busy-Bit jedes Buffers in einer gemeinsamen Maske; `areAllIdle()` entscheidet vor `__WFI()`, ob geschlafen werden darf |
+| Timer | `gnd/timer/TimeoutManager.h`, `Timer.h` | Timeouts ohne Obergrenze für die Anzahl Timer (Timer liegen im Modul), überlaufsicher, ohne Scheduler |
+| Dispatch | `gnd/Dispatch.h` | `RawMsg` an `handler.handleMsg(T const&)`, Timeout an `handler.handleTimeout(TimerId)` übergeben |
+
+## Kurzbeispiel
+
+```cpp
+static std::array<std::uint8_t, 256U> storage {};
+gnd::buffer::MessageBuffer buffer {storage};
+
+// Sende-Schnittstelle der Applikation: RawMsg erzeugen (alle Typpruefungen) und entscheiden, wohin sie geht
+template <config::ModuleId kReceiver, typename TMsg>
+[[nodiscard]] bool send(TMsg const& msg) {                          // false: buffer full
+    return buffer.push(gnd::makeRawMsg<kReceiver>(msg));     // oder direkt: dispatch<TMsg>(rawMsg, handler)
+}
+
+// Producer (z.B. ISR)
+bool const stored {send<config::ModuleId::Controller>(TemperatureMeasured {2150, 0U})};
+
+// Dimensionierung: höchster Füllstand seit dem letzten Aufruf (> capacity(): Überlauf), danach neue Messung
+std::size_t const peak {buffer.takePeak()};
+
+// Consumer
+gnd::RawMsg rawMsg {};
+while (buffer.peek(rawMsg)) {
+    switch (rawMsg.typeId) {
+        case gnd::TypeIdOf<TemperatureMeasured>::kValue:
+            gnd::dispatch<TemperatureMeasured>(rawMsg, controller);   // ruft controller.handleMsg(msg)
+            break;
+        default:
+            break;
+    }
+    buffer.release();
+}
+```
+
+Das vollständige Beispiel steht in [projects/pc_basic](projects/pc_basic).
+
+## Build (PC)
+
+Voraussetzungen: Visual Studio 2022 (MSVC), CMake ≥ 3.28, Ninja. CMake und Ninja sind z.B. in der STM32CubeCLT enthalten.
+
+In einer *Developer PowerShell for VS 2022* (bzw. nach `vcvars64.bat`):
+
+```
+cmake --preset msvc-debug
+cmake --build --preset msvc-debug
+ctest --preset msvc-debug
+```
+
+Targets:
+
+- `gnd_tests`: Unit-Tests (GoogleTest). Asserts werden mit Death-Tests geprüft.
+- `gnd_compile_check`: kompiliert jeden Header einzeln und die Library ohne Exceptions/RTTI
+- `pc_basic`: Example
+- `example1_sim`: realistisches Beispiel als Konsolen-Simulation, `example1_tests`: dessen Unit-Tests
+
+## Build (Nucleo-H533RE)
+
+Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT (Umgebungsvariable `STM32CLT_PATH`). Das CMake-Projekt der Firmware liegt in [projects/example1/h533](projects/example1/h533):
+
+```
+cd projects/example1/h533
+cmake --preset Debug               # bzw. Release
+cmake --build --preset Debug
+```
+
+Ergebnis: `example1_nucleo.elf` und `.hex`. Bausteine: Treiber in [extern/minerva-h533/targets/h533/minerva/drv](extern/minerva-h533/targets/h533/minerva/drv), Dispatcher in [extern/minerva/src/minerva](extern/minerva/src/minerva), ST-Header in [extern/minerva-h533/third_party/st](extern/minerva-h533/third_party/st). Details in [docs/EXAMPLE1.md](docs/EXAMPLE1.md).
+
+## Statische Analyse
+
+- **Axivion** ist die Referenz für MISRA C++:2023.
+- Lokal: MSVC `/W4 /WX /permissive-`, `clang-tidy` (Konfiguration in [.clang-tidy](.clang-tidy)), `clang-format` ([.clang-format](.clang-format)).
+
+  ```
+  clang-tidy -p build/msvc-debug --extra-arg=-Wno-unused-command-line-argument <dateien>
+  ```
+
+## Doku
+
+- [docs/PLAN.md](docs/PLAN.md): Design und Entscheidungen
+- [docs/config-contract.md](docs/config-contract.md): was die Applikation bereitstellen muss
+- [docs/EXAMPLE1.md](docs/EXAMPLE1.md): realistisches Beispiel (PC und Nucleo-H533RE)
+- [docs/misra-deviations.md](docs/misra-deviations.md): dokumentierte Abweichungen (DEV-001, DEV-002)
