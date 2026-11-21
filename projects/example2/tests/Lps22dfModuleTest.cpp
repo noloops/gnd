@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of Lps22dfModule with the real app::I2c1Bus on top of the mocked psal::I2c1 (support/TestPsal). The
 // sequence is the same as in Stts22hModule and tested in detail there (Stts22hModuleTest); here only what differs:
 // the bytes on the bus, the conversion and the reports with Sensor::Lps22df.

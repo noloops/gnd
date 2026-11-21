@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 #ifndef APP_BUS_I2C1BUS_h
 #define APP_BUS_I2C1BUS_h
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 #ifndef APP_MESSAGES_APPMSGS_h
 #define APP_MESSAGES_APPMSGS_h
 

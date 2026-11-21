@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 #ifndef PSAL_I2C1_h
 #define PSAL_I2C1_h
 

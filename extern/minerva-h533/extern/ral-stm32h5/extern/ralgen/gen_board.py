@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+# SPDX-License-Identifier: BSL-1.0
+
 """Generator 2: the board of an application, from the device description of the library and a selection.
 
 Usage (Python 3.11 or newer, no packages):

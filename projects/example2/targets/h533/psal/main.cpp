@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Entry point on the Nucleo-H533RE. Startup code (startup_stm32h533xx.s in minerva-h533/third_party) calls
 // SystemInit() and main().
 

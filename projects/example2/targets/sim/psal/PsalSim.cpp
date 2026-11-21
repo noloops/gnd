@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // PSAL for the console simulation: implementation of the PSAL interface and the link-time hooks of gnd.
 //
 // I2C1 is simulated at the level of the PSAL (not the registers): startTransfer() stores the transfer,

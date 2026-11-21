@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of testsupport::MockRegistry and at the same time the pattern of docs/psal-mocking.md, with a tiny stand-in
 // for a PSAL: a drive (strict mock) and a trace output (nice mock). In a product, driveMove() and trace() would be
 // the test implementations of private PSAL methods, replacing the platform implementation at link time.

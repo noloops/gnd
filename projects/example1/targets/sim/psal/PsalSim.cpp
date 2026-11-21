@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // PSAL for the console simulation: implementation of the PSAL interface and the link-time hooks of gnd.
 //
 // Output: the serial text is printed as is; the LED state ('O' on, 'X' off) is shown as a single character

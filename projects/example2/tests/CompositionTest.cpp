@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of the context compositions (ApplicationHighPrio, ApplicationLowPrio) and of the Application: only the routing
 // (ModuleId -> module, ModuleId range -> context) and the priority of signals. The module behaviour is tested in
 // the module tests; what a module received is observed through its effects on the test PSAL.

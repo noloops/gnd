@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Console simulation of example1 (Windows): same application as on the Nucleo board, with hardware and
 // interrupts simulated in real time (1 tick = 1 ms).
 //

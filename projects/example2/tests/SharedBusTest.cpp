@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of app::SharedBus with a fake bus instead of psal::I2c1. SharedBus sends its signals through the mocked
 // Dispatcher::sendSignal() (support/TestPsal).
 

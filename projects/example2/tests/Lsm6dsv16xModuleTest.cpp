@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of Lsm6dsv16xModule with the real app::I2c1Bus on top of the mocked psal::I2c1 (support/TestPsal). The
 // sequence is handled by SensorModule (SensorModuleTest) and is the same as in Stts22hModule; here only what
 // differs: the bytes on the bus, the conversion and the reports with Sensor::Lsm6dsv16x.

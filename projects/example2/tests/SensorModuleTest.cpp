@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of the rules of app::SensorModule with a fake sensor whose hooks are set per test. The real sensor modules
 // (Stts22hModuleTest, Lps22dfModuleTest, Sht40ModuleTest) cover the normal sequences; here: pause without a transfer,
 // initialization again after an error, and the asserts on wrong use of a hook.

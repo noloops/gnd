@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+# SPDX-License-Identifier: BSL-1.0
+
 """kojin: generates ModuleId.h, TypeIds.h, MsgDispatch.h/.cpp and one module struct with dispatch class per
 group from a definition file (e.g. kojin.def.txt) and the module definitions (<Module>.def.txt).
 

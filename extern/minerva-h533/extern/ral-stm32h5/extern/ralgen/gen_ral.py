@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+# SPDX-License-Identifier: BSL-1.0
+
 """Generator 1: the register access layer of a family, from a corrected SVD file.
 
 Usage (Python 3.11 or newer, no packages):

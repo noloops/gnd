@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 /*
  * Empty _init/_fini for __libc_init_array (called from startup_stm32h533xx.s).
  *

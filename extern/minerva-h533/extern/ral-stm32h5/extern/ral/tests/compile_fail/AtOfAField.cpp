@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Must not compile: at<T>(index) of a field that is no field array.
 #include "TestRegisters.h"
 #include "ral/Bits.h"

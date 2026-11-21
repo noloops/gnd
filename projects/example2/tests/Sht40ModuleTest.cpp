@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of Sht40Module with the real app::I2c1Bus on top of the mocked psal::I2c1 (support/TestPsal). What is new
 // compared to the register sensors: two reservations per command with a wait in between, the CRC check and the
 // serial number as identification. The parts shared with Stts22hModule (switching, interval, ignored signals) are

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // The asserts of ral at run time call the hook with their RalAssertId. The hook must not return, so this is a
 // program of its own, called once per case: CTest passes if it prints the line of the hook.
 //   ral_assert_test value   Bits<E>::set<T>(value) with a value too large    -> ral_assert_failed(1)

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Test PSAL: mock implementations of the PSAL interface and Dispatcher::sendRawMsg.
 // Link-time hooks (getTick, CriticalSection, core_assert_hook) live in GndMocks.cpp
 // so they can be shared with the gnd unit tests.

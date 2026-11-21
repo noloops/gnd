@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 #include "gnd/CriticalSection.h"
 
 // Implementation of CriticalSection for this application (link-time polymorphism).

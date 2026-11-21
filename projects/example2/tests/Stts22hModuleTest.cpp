@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of Stts22hModule with the real app::I2c1Bus on top of the mocked psal::I2c1 (support/TestPsal). The test
 // completes the transfers and delivers the signals itself, so every step of a sequence can be checked.
 //

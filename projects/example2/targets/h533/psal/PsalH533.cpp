@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // PSAL for the Nucleo-H533RE: implementation of the PSAL interface and the link-time hooks of gnd.
 
 #include <cstdint>

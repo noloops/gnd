@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Interrupt handlers for the Nucleo-H533RE. The names must match the (weak) entries in startup_stm32h533xx.s.
 // PendSV_Handler (high-priority context) is in main.cpp, next to the Application.
 

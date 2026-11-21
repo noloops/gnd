@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // The hook of ral (extern/ral-stm32h5, ral/Errors.h): an assert of the register access layer at run time is
 // passed on to the asserts of gnd, with the scope RalScope and the RalAssertId as the argument.
 

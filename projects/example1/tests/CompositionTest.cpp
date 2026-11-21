@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
+// SPDX-License-Identifier: BSL-1.0
+
 // Tests of the context compositions (ApplicationHighPrio, ApplicationLowPrio) and of the Application.
 //
 // Test coverage strategy - every layer is tested once, in isolation:
