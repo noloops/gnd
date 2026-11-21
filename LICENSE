@@ -26,6 +26,9 @@ DEALINGS IN THE SOFTWARE.
 
 Third-party files in this repository keep their own license: the Arm CMSIS
 and ST CMSIS device files in extern/minerva-h533/third_party/st/ (Apache-2.0,
-see the license files there) and the corrected copy of the ST SVD file in
+see the license files there), the corrected copy of the ST SVD file in
 extern/minerva-h533/extern/ral-stm32h5/svd/ (Apache-2.0, see the header of
-the file).
+the file) and the files generated from it in
+extern/minerva-h533/extern/ral-stm32h5/: src/periph/, devices/ and
+tests/LayoutTest.cpp (Apache-2.0, they contain register data and
+descriptions of the SVD file; see the header of each C++ file).
