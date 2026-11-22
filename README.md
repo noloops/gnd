@@ -75,12 +75,15 @@ ctest --preset Debug
 Nur im Devcontainer zusätzlich:
 
 - `Sanitize`: AddressSanitizer und UndefinedBehaviorSanitizer; der erste Befund beendet das Programm.
-- `Coverage`: Source-based Coverage von Clang. `ctest --preset Coverage` schreibt die Rohdaten nach `build/Coverage/profraw/`, danach z.B.:
+- `Coverage`: Source-based Coverage von Clang ([cmake/Coverage.cmake](cmake/Coverage.cmake)). In VS Code: Testing > *Run Tests with Coverage*; die Abdeckung erscheint im Editor und in der Ansicht *Test Coverage*. Auf der Kommandozeile:
 
   ```
-  llvm-profdata merge -o build/Coverage/tests.profdata build/Coverage/profraw/*.profraw
-  llvm-cov report build/Coverage/gnd_tests -instr-profile=build/Coverage/tests.profdata -ignore-filename-regex="_deps|tests/"
+  cmake --build --preset Coverage --target coverage_clean
+  ctest --preset Coverage
+  cmake --build --preset Coverage --target coverage
   ```
+
+  Ergebnis in `build/Coverage/coverage/`: `lcov.info`, `html/index.html` und eine Übersicht auf der Konsole.
 
 Projekte:
 

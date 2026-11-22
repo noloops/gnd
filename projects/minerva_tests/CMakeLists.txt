@@ -24,3 +24,4 @@ target_sources(${PROJECT_COMMON} PRIVATE
 
 target_link_libraries(${PROJECT_COMMON} PRIVATE GTest::gtest_main)
 gtest_discover_tests(${PROJECT_COMMON} DISCOVERY_MODE PRE_TEST)
+gnd_add_coverage(${PROJECT_COMMON})

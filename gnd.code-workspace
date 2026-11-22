@@ -25,6 +25,11 @@
 		"cmake.useCMakePresets": "always",
 		// Aktives Projekt wechselt nicht mit dem geoeffneten Editor.
 		"cmake.autoSelectActiveFolder": false,
+		// Testing > "Run Tests with Coverage" (preset Coverage, devcontainer): targets and report of cmake/Coverage.cmake;
+		// VS Code shows lcov.info in the editor and in the view "Test Coverage".
+		"cmake.preRunCoverageTarget": "coverage_clean",
+		"cmake.postRunCoverageTarget": "coverage",
+		"cmake.coverageInfoFiles": ["${workspaceFolder}/build/Coverage/coverage/lcov.info"],
 		// Code navigation: clangd with compile_commands.json (see .clangd of the projects). clangd queries the system
 		// headers of arm-none-eabi-gcc (STM32CubeCLT) from the compiler itself.
 		"clangd.arguments": [

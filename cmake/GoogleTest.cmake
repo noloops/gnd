@@ -27,3 +27,6 @@ include(GoogleTest)
 # The dashboard targets of CTest (Experimental, Nightly, ...) are not wanted.
 set_property(GLOBAL PROPERTY CTEST_TARGETS_ADDED 1)
 include(CTest)
+
+# Targets coverage and coverage_clean of the preset Coverage: gnd_add_coverage(<test executable>).
+include(${CMAKE_CURRENT_LIST_DIR}/Coverage.cmake)
