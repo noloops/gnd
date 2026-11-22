@@ -59,7 +59,9 @@ Einmalig:
 3. Installer der STM32CubeCLT holen (ST-Konto nötig): *STM32CubeCLT-DEB* 1.23.0 von [st.com](https://www.st.com/en/development-tools/stm32cubeclt.html), die heruntergeladene Datei `stm32cubeclt_1.23.0-Lin-Deb-x86_64.sh.zip` unverändert nach `.devcontainer/downloads/` legen (nicht eingecheckt; das Dockerfile prüft die SHA-256). Das Image enthält damit die STM32CubeCLT und wird nur lokal gebaut, nicht veröffentlicht (ST-Lizenz SLA0048).
 4. VS Code: Erweiterungen *Remote Development* (WSL, Dev Containers) und *Container Tools*.
 
-Arbeiten: VS Code mit der WSL-Instanz verbinden (*WSL: Connect to WSL using Distro*), den Klon öffnen, *Dev Containers: Reopen in Container* (der erste Build dauert einige Minuten), dann *File > Open Workspace from File* > `gnd.code-workspace`.
+Arbeiten: VS Code mit der WSL-Instanz verbinden (*WSL: Connect to WSL using Distro*), *File > Open Workspace from File* > `gnd.code-workspace` im Klon, dann *Dev Containers: Reopen in Container* (der erste Build dauert einige Minuten).
+
+Nach jedem Neubau des Containers (*Dev Containers: Rebuild Container*, nötig nach Änderungen in `.devcontainer/`) installiert VS Code die Erweiterungen neu. Zeigt eine davon in der Erweiterungsansicht *Restart Required* (z.B. Debug Tracker, eine Abhängigkeit von Cortex-Debug), diesen Knopf drücken; sonst startet Cortex-Debug nicht ("GDB executable \"undefined-gdb\" was not found").
 
 ### Nucleo-Board im Devcontainer
 

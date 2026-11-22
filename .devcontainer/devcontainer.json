@@ -19,12 +19,19 @@
 			"extensions": [
 				"ms-vscode.cmake-tools",
 				"llvm-vs-code-extensions.vscode-clangd",
-				"marus25.cortex-debug"
+				"marus25.cortex-debug",
+				"ms-vscode.cpptools" // only for the debugger of the PC projects (cppdbg with gdb); code navigation: clangd
 			],
 			"settings": {
 				// clangd of the image (Clang 22), not a version downloaded by the extension.
 				"clangd.path": "/usr/local/bin/clangd",
-				"clangd.checkUpdates": false
+				"clangd.checkUpdates": false,
+				// The simulations read F1 .. F4 in the integrated terminal: F1 (command palette) and F3 (find) go to the
+				// program there instead of VS Code. Elsewhere F1 stays the command palette; Ctrl+Shift+P always works.
+				"terminal.integrated.commandsToSkipShell": [
+					"-workbench.action.showCommands",
+					"-workbench.action.terminal.findNext"
+				]
 			}
 		}
 	}

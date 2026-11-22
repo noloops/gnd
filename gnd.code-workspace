@@ -6,7 +6,8 @@
 	// CMake tab: select folder -> preset -> build. Run & Debug always starts the active CMake project (see "launch").
 	// - PC projects (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): cmake/presets/host.json,
 	//   devcontainer: Clang (Debug, Sanitize, Coverage), Windows: MSVC (Debug);
-	//   "PC: active CMake project" (simulations: "..., own console (sim)").
+	//   Debugging: devcontainer "PC (Linux): active CMake project" (also the simulations), Windows "PC: active CMake
+	//   project" (simulations: "..., own console (sim)").
 	// - exampleN_h533: arm-none-eabi (Nucleo-H533RE), flash and debug with "H533: active CMake project".
 	"folders": [
 		{ "name": "gnd",            "path": "." },
@@ -72,6 +73,23 @@
 				"svdFile": "${env:STM32CLT_PATH}/STMicroelectronics_CMSIS_SVD/STM32H533.svd"
 			},
 			{
+				// Devcontainer: tests, pc_basic and simulations with gdb, in the integrated terminal (the simulations
+				// read the keyboard there, F1 .. F4 included: .devcontainer/devcontainer.json).
+				"name": "PC (Linux): active CMake project",
+				"type": "cppdbg",
+				"request": "launch",
+				"program": "${command:cmake.launchTargetPath}",
+				"cwd": "${command:cmake.activeFolderPath}",
+				"preLaunchTask": "CMake: build",
+				"MIMode": "gdb",
+				"miDebuggerPath": "/usr/bin/gdb",
+				"externalConsole": false,
+				"setupCommands": [
+					{ "description": "Pretty printing of the standard library", "text": "-enable-pretty-printing", "ignoreFailures": true }
+				]
+			},
+			{
+				// Windows (until the devcontainer is the only toolchain).
 				// Tests, pc_basic: output in the integrated terminal, stays visible after the end.
 				"name": "PC: active CMake project",
 				"type": "cppvsdbg",
