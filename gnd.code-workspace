@@ -4,7 +4,8 @@
 	// for lib/, cmake/, docs/.
 	//
 	// CMake tab: select folder -> preset -> build. Run & Debug always starts the active CMake project (see "launch").
-	// - PC projects (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): MSVC, Debug only,
+	// - PC projects (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): cmake/presets/host.json,
+	//   devcontainer: Clang (Debug, Sanitize, Coverage), Windows: MSVC (Debug);
 	//   "PC: active CMake project" (simulations: "..., own console (sim)").
 	// - exampleN_h533: arm-none-eabi (Nucleo-H533RE), flash and debug with "H533: active CMake project".
 	"folders": [

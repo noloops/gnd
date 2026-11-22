@@ -4,3 +4,6 @@ build/
 out/
 CMakeUserPresets.json
 .venv/
+
+# Installer of the STM32CubeCLT for the devcontainer (ST account needed, see README.md)
+.devcontainer/downloads/

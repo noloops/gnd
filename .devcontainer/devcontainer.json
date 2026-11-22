@@ -1,0 +1,24 @@
+{
+	// Toolchain of gnd in a container: WSL 2 with Docker Engine, see README.md (section "Devcontainer").
+	// After "Reopen in Container": File > Open Workspace from File > gnd.code-workspace.
+	"name": "gnd",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": ".."
+	},
+	"remoteUser": "ubuntu",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-vscode.cmake-tools",
+				"llvm-vs-code-extensions.vscode-clangd",
+				"marus25.cortex-debug"
+			],
+			"settings": {
+				// clangd of the image (Clang 22), not a version downloaded by the extension.
+				"clangd.path": "/usr/local/bin/clangd",
+				"clangd.checkUpdates": false
+			}
+		}
+	}
+}

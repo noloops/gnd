@@ -214,8 +214,8 @@ namespace {
 			for (std::uint8_t const byte : data) {
 				crc ^= byte;
 				for (std::uint32_t bit {0U}; bit < 8U; ++bit) {
-					crc = ((crc & 0x80U) != 0U) ? static_cast<std::uint8_t>((crc << 1U) ^ 0x31U)
-					                            : static_cast<std::uint8_t>(crc << 1U);
+					std::uint32_t const shifted {static_cast<std::uint32_t>(crc) << 1U}; // unsigned, not int
+					crc = static_cast<std::uint8_t>(((crc & 0x80U) != 0U) ? (shifted ^ 0x31U) : shifted);
 				}
 			}
 			return crc;

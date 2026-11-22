@@ -48,28 +48,50 @@ while (buffer.peek(rawMsg)) {
 
 Das vollständige Beispiel steht in [projects/pc_basic](projects/pc_basic).
 
+## Devcontainer
+
+Die Toolchain läuft in einem Container (WSL 2 + Docker Engine): Ubuntu 26.04 LTS mit der STM32CubeCLT 1.23.0 (Firmware), Clang 22 (alles, was auf dem PC läuft) und Python mit den Paketen der Tools. Auf Windows braucht es nur VS Code, WSL und Docker. Beschrieben in [.devcontainer/Dockerfile](.devcontainer/Dockerfile).
+
+Einmalig:
+
+1. WSL-Instanz mit Docker Engine, z.B. `wsl --install -d Debian --name Devcontainers`, darin Docker Engine nach [docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian/) und `sudo usermod -aG docker $USER`.
+2. Repository **im Linux-Dateisystem** der Instanz klonen (z.B. `~/git/gnd`), nicht unter `/mnt/c`: Zugriffe über die Grenze Windows/Linux sind langsam.
+3. Installer der STM32CubeCLT holen (ST-Konto nötig): *STM32CubeCLT-DEB* 1.23.0 von [st.com](https://www.st.com/en/development-tools/stm32cubeclt.html), die heruntergeladene Datei `stm32cubeclt_1.23.0-Lin-Deb-x86_64.sh.zip` unverändert nach `.devcontainer/downloads/` legen (nicht eingecheckt; das Dockerfile prüft die SHA-256). Das Image enthält damit die STM32CubeCLT und wird nur lokal gebaut, nicht veröffentlicht (ST-Lizenz SLA0048).
+4. VS Code: Erweiterungen *Remote Development* (WSL, Dev Containers) und *Container Tools*.
+
+Arbeiten: VS Code mit der WSL-Instanz verbinden (*WSL: Connect to WSL using Distro*), den Klon öffnen, *Dev Containers: Reopen in Container* (der erste Build dauert einige Minuten), dann *File > Open Workspace from File* > `gnd.code-workspace`.
+
 ## Build (PC)
 
-Voraussetzungen: Visual Studio 2022 (MSVC), CMake ≥ 3.28, Ninja. CMake und Ninja sind z.B. in der STM32CubeCLT enthalten.
-
-In einer *Developer PowerShell for VS 2022* (bzw. nach `vcvars64.bat`):
+Die PC-Projekte (`gnd_tests`, `minerva_tests`, `pc_basic`, `exampleN_sim`, `exampleN_tests`) haben die Presets aus [cmake/presets/host.json](cmake/presets/host.json); den Compiler wählt [cmake/host-toolchain.cmake](cmake/host-toolchain.cmake): Clang 22 im Devcontainer, MSVC unter Windows (bis zur Umstellung; dort in einer *Developer PowerShell for VS 2022*).
 
 ```
-cmake --preset msvc-debug
-cmake --build --preset msvc-debug
-ctest --preset msvc-debug
+cd projects/gnd_tests
+cmake --preset Debug
+cmake --build --preset Debug
+ctest --preset Debug
 ```
 
-Targets:
+Nur im Devcontainer zusätzlich:
+
+- `Sanitize`: AddressSanitizer und UndefinedBehaviorSanitizer; der erste Befund beendet das Programm.
+- `Coverage`: Source-based Coverage von Clang. `ctest --preset Coverage` schreibt die Rohdaten nach `build/Coverage/profraw/`, danach z.B.:
+
+  ```
+  llvm-profdata merge -o build/Coverage/tests.profdata build/Coverage/profraw/*.profraw
+  llvm-cov report build/Coverage/gnd_tests -instr-profile=build/Coverage/tests.profdata -ignore-filename-regex="_deps|tests/"
+  ```
+
+Projekte:
 
 - `gnd_tests`: Unit-Tests (GoogleTest). Asserts werden mit Death-Tests geprüft.
-- `gnd_compile_check`: kompiliert jeden Header einzeln und die Library ohne Exceptions/RTTI
+- `minerva_tests`: Unit-Tests der plattformunabhängigen Teile von minerva
 - `pc_basic`: Example
-- `example1_sim`: realistisches Beispiel als Konsolen-Simulation, `example1_tests`: dessen Unit-Tests
+- `example1_sim`, `example2_sim`: realistische Beispiele als Konsolen-Simulation, `example1_tests`, `example2_tests`: deren Unit-Tests
 
 ## Build (Nucleo-H533RE)
 
-Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (Empfehlungen in `gnd.code-workspace`), keine ST-Extension. Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
+Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (Umgebungsvariable `STM32CLT_PATH`, im Devcontainer gesetzt); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (Empfehlungen in `gnd.code-workspace`), keine ST-Extension. Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
 
 ```
 cd projects/example1/example1_h533
@@ -82,10 +104,10 @@ Ergebnis: `example1_h533.elf` und `.hex`. Bausteine: Treiber in [extern/minerva-
 ## Statische Analyse
 
 - **Axivion** ist die Referenz für MISRA C++:2023.
-- Lokal: MSVC `/W4 /WX /permissive-`, `clang-tidy` (Konfiguration in [.clang-tidy](.clang-tidy)), `clang-format` ([.clang-format](.clang-format)).
+- Lokal: die Warnungen aus [cmake/Warnings.cmake](cmake/Warnings.cmake) (`-Werror` bzw. MSVC `/WX`), `clang-tidy` (Konfiguration in [.clang-tidy](.clang-tidy)), `clang-format` ([.clang-format](.clang-format)).
 
   ```
-  clang-tidy -p build/msvc-debug --extra-arg=-Wno-unused-command-line-argument <dateien>
+  clang-tidy -p build/Debug --extra-arg=-Wno-unused-command-line-argument <dateien>
   ```
 
 ## Doku

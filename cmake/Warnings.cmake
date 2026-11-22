@@ -1,5 +1,6 @@
-# Strict warnings for all project targets (framework, tests, projects).
-# Flags apply to C++ sources only; vendor C and assembly files are unaffected.
+# Strict warnings for all project targets (framework, tests, projects): MSVC on Windows, GCC for the firmware and
+# Clang on Linux (devcontainer) share the second set. Flags apply to C++ sources only; vendor C and assembly files
+# are unaffected.
 function(gnd_set_warnings target)
 	if(MSVC)
 		set(flags
@@ -21,7 +22,7 @@ endfunction()
 # Builds a firmware target (GCC) without exceptions and RTTI.
 # PC builds (simulations, tests) keep exceptions: PC libraries such as a GUI connection may need them.
 function(gnd_disable_exceptions target)
-	if(MSVC)
+	if(NOT CMAKE_CROSSCOMPILING)
 		message(FATAL_ERROR "gnd_disable_exceptions(${target}): only for firmware targets (GCC); PC builds keep exceptions.")
 	endif()
 	target_compile_options(${target} PRIVATE
