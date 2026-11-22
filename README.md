@@ -61,6 +61,25 @@ Einmalig:
 
 Arbeiten: VS Code mit der WSL-Instanz verbinden (*WSL: Connect to WSL using Distro*), den Klon öffnen, *Dev Containers: Reopen in Container* (der erste Build dauert einige Minuten), dann *File > Open Workspace from File* > `gnd.code-workspace`.
 
+### Nucleo-Board im Devcontainer
+
+Das Board (ST-LINK und serielle Konsole) kommt mit [usbipd-win](https://github.com/dorssel/usbipd-win) von Windows nach WSL; der Container sieht es dann ohne Neustart.
+
+Einmalig:
+
+1. usbipd-win installieren (PowerShell als Administrator): `winget install --exact dorssel.usbipd-win`
+2. ST-LINK V3 zur Weitergabe freigeben (PowerShell als Administrator, Board angeschlossen): `usbipd bind --hardware-id 0483:3754`
+3. udev-Regel in der WSL-Instanz, damit der Benutzer des Containers den ST-LINK ohne root öffnen darf (in WSL, im Klon):
+
+   ```
+   sudo cp .devcontainer/wsl/49-stlink.rules /etc/udev/rules.d/
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+   ```
+
+Nach jedem Einstecken (PowerShell, ohne Administrator): `usbipd attach --wsl --hardware-id 0483:3754`. Solange das Board an WSL hängt, sieht Windows es nicht (auch nicht COM5). Zurück an Windows: `usbipd detach --hardware-id 0483:3754` oder Board ausstecken.
+
+Dann im Container: Debuggen mit *H533: active CMake project*, serielle Konsole mit dem Task *serial: Nucleo console* (115200 Baud, beenden mit Ctrl+A, Ctrl+X).
+
 ## Build (PC)
 
 Die PC-Projekte (`gnd_tests`, `minerva_tests`, `pc_basic`, `exampleN_sim`, `exampleN_tests`) haben die Presets aus [cmake/presets/host.json](cmake/presets/host.json); den Compiler wählt [cmake/host-toolchain.cmake](cmake/host-toolchain.cmake): Clang 22 im Devcontainer, MSVC unter Windows (bis zur Umstellung; dort in einer *Developer PowerShell for VS 2022*).

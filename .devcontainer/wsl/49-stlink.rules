@@ -1,0 +1,5 @@
+# udev rule for the WSL instance (not the container): STMicroelectronics USB devices (VID 0483: ST-LINK, also the
+# DFU boot loader) for the group plugdev, which the user "ubuntu" of the container is in (GID 46 in Debian and
+# Ubuntu). The rules of the STM32CubeCLT use TAG+="uaccess", which needs a desktop login (logind seat) and therefore
+# has no effect in WSL. Install: README.md, section "Devcontainer".
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0483", GROUP="plugdev", MODE="0660"

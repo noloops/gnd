@@ -7,6 +7,13 @@
 		"context": ".."
 	},
 	"remoteUser": "ubuntu",
+	// Nucleo board (ST-LINK and serial console) from usbipd-win: the device files only exist while the board is
+	// attached to WSL (usbipd attach), possibly only after the container started. Therefore /dev of WSL is mounted as
+	// /dev/host, where new devices appear at once, and /dev/bus, /dev/serial and /dev/ttyACM0 are links to it. The
+	// container may use exactly these device types: USB (major 189) and ttyACM (major 166); it is not privileged.
+	"mounts": ["source=/dev,target=/dev/host,type=bind"],
+	"runArgs": ["--device-cgroup-rule=c 189:* rmw", "--device-cgroup-rule=c 166:* rmw"],
+	"postStartCommand": "sudo ln -sfn /dev/host/bus /dev/bus && sudo ln -sfn /dev/host/serial /dev/serial && sudo ln -sfn /dev/host/ttyACM0 /dev/ttyACM0",
 	"customizations": {
 		"vscode": {
 			"extensions": [
