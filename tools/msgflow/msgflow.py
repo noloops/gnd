@@ -29,6 +29,7 @@ Rules:
 """
 
 import os
+import re
 import subprocess
 import sys
 import time
@@ -54,6 +55,10 @@ MACRO_OPTION_PREFIXES = ("-m", "-f", "-O", "-std=")
 # Options of the compile command that are not passed to libclang (with value: the next argument is dropped too).
 DROPPED_OPTIONS = {"-c", "-MD", "-MMD", "-MP"}
 DROPPED_OPTIONS_WITH_VALUE = {"-o", "-MF", "-MT", "-MQ"}
+# Predefined macros of GCC that are not passed to libclang: they describe the types _Float32, _Float64, _Float128,
+# _Float32x and _Float64x, which clang does not know in C++. libstdc++ (from GCC 14 on, e.g. <limits>) uses these
+# types whenever the macros are defined.
+DROPPED_MACROS = re.compile(r"^#define __FLT(32|64|128)X?_\w*.*\n?", re.MULTILINE)
 
 
 class Error(Exception):
@@ -73,7 +78,7 @@ class Compiler:
     def __init__(self, executable, options):
         self.target = self._run(executable, ["-dumpmachine"]).stdout.strip()
         query = [*options, "-x", "c++", "-E", "-"]
-        self.macros = self._run(executable, ["-dM", *query]).stdout
+        self.macros = DROPPED_MACROS.sub("", self._run(executable, ["-dM", *query]).stdout)
         self.include_folders = self._include_folders(self._run(executable, ["-v", *query]).stderr)
 
     @staticmethod
