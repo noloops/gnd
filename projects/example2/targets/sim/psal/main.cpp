@@ -14,7 +14,6 @@
 #include <thread>
 
 #include "gnd/RawMsg.h"
-#include "gnd/timer/Tick.h"
 #include "minerva/Dispatcher.h"
 #include "minerva/DriverMsgs.h"
 
@@ -28,8 +27,6 @@
 #include "config/SignalId.h"
 
 namespace {
-	using gnd::timer::Tick;
-
 	void printConnected(char const* const pName, bool const connected) noexcept {
 		static_cast<void>(std::printf("\n[sim] %s %s\n", pName, connected ? "connected" : "disconnected"));
 	}
@@ -102,16 +99,23 @@ int main() {
 	g_pApplication = &application;
 	application.start();
 
-	Clock::time_point const start {Clock::now()};
-	Tick now {0U};
+	constexpr std::chrono::milliseconds kTickPeriod {1};
+	// A larger gap: the program was halted (debugger). Twice the measured oversleeping of a sleep of 1 ms (at most
+	// about 2.3 ms with MSVC on Windows 11).
+	constexpr std::chrono::milliseconds kMaxCatchUp {5};
+	Clock::time_point lastTick {Clock::now()}; // real time of the last simulated tick interrupt
 	psal::sim::Keyboard const keyboard {};
 	bool running {true};
 	while (running) {
-		// Catch up with real time: one tick interrupt per elapsed millisecond.
-		Tick const elapsed {static_cast<Tick>(
-		    std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count())};
-		while (now != elapsed) {
-			++now;
+		// Catch up with real time: one tick interrupt per elapsed millisecond. After a halt in the debugger the
+		// simulated time goes on where it stopped, as on the board (while the core is halted, at most one tick
+		// interrupt is pending): firing all missed ticks at once would overflow the message buffers.
+		Clock::time_point const wallTime {Clock::now()};
+		if ((wallTime - lastTick) > kMaxCatchUp) {
+			lastTick = wallTime - kTickPeriod;
+		}
+		while ((wallTime - lastTick) >= kTickPeriod) {
+			lastTick += kTickPeriod;
 			tick();
 		}
 

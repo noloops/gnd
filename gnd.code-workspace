@@ -81,6 +81,7 @@
 				"program": "${command:cmake.launchTargetPath}",
 				"cwd": "${command:cmake.activeFolderPath}",
 				"preLaunchTask": "CMake: build",
+				"stopAtEntry": true, // halt at main, as "H533: active CMake project" does
 				"MIMode": "gdb",
 				"miDebuggerPath": "/usr/bin/gdb",
 				"externalConsole": false,
