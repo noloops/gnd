@@ -1,21 +1,22 @@
 {
-	// Ein Workspace-Ordner pro CMake-Projekt. "gnd" ist kein CMake-Projekt (kein CMakeLists.txt),
+	// Ein Workspace-Ordner pro CMake-Projekt; der Name ist der Verzeichnisname (CMake Tools zeigt im CMake-Tab
+	// immer den Verzeichnisnamen an, nicht den Namen hier). "gnd" ist kein CMake-Projekt (kein CMakeLists.txt),
 	// nur ein Browser fuer lib/, cmake/, docs/.
 	//
 	// CMake-Tab: Folder waehlen -> Preset -> Build.
-	// - PC-Projekte (pc_basic, exampleN/sim, exampleN/tests, gnd_tests, minerva_tests): MSVC, nur Debug, Debuggen mit F5.
-	// - example1, example2: arm-none-eabi (Nucleo-H533RE), Flashen und Debuggen mit F5.
+	// - PC-Projekte (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): MSVC, nur Debug, Debuggen mit F5.
+	// - exampleN_h533: arm-none-eabi (Nucleo-H533RE), Flashen und Debuggen mit F5.
 	"folders": [
-		{ "name": "gnd",           "path": "." },
-		{ "name": "pc_basic",      "path": "projects/pc_basic" },
-		{ "name": "example1",      "path": "projects/example1/h533" },
-		{ "name": "example1_sim",  "path": "projects/example1/sim" },
-		{ "name": "example1_tests","path": "projects/example1/tests" },
-		{ "name": "example2",      "path": "projects/example2/h533" },
-		{ "name": "example2_sim",  "path": "projects/example2/sim" },
-		{ "name": "example2_tests","path": "projects/example2/tests" },
-		{ "name": "gnd_tests",     "path": "projects/gnd_tests" },
-		{ "name": "minerva_tests", "path": "projects/minerva_tests" }
+		{ "name": "gnd",            "path": "." },
+		{ "name": "gnd_tests",      "path": "projects/gnd_tests" },
+		{ "name": "minerva_tests",  "path": "projects/minerva_tests" },
+		{ "name": "pc_basic",       "path": "projects/pc_basic" },
+		{ "name": "example1_h533",  "path": "projects/example1/example1_h533" },
+		{ "name": "example1_sim",   "path": "projects/example1/example1_sim" },
+		{ "name": "example1_tests", "path": "projects/example1/example1_tests" },
+		{ "name": "example2_h533",  "path": "projects/example2/example2_h533" },
+		{ "name": "example2_sim",   "path": "projects/example2/example2_sim" },
+		{ "name": "example2_tests", "path": "projects/example2/example2_tests" }
 	],
 	"settings": {
 		// Jedes Projekt hat eigene CMakePresets.json.

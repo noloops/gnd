@@ -1,17 +1,17 @@
-# example2: sensors of the X-NUCLEO-IKS4A1 on the Nucleo-H533RE, signals and bus reservation (see docs/EXAMPLE2.md).
+# example1: realistic example on the Nucleo-H533RE (see docs/EXAMPLE1.md).
 
 cmake_minimum_required(VERSION 3.28)
-project(example2 LANGUAGES C CXX ASM)
+project(example1 LANGUAGES C CXX ASM)
 
 if(NOT CMAKE_CROSSCOMPILING)
-	message(FATAL_ERROR "example2 is built for the Nucleo-H533RE: use the Debug/Release presets from CMakePresets.json.")
+	message(FATAL_ERROR "example1 is built for the Nucleo-H533RE: use the Debug/Release presets from CMakePresets.json.")
 endif()
 
 include(../../../cmake/Warnings.cmake)
 
 # Platform-independent code (application modules + gnd)
-add_library(example2_common OBJECT)
-set(PROJECT_COMMON example2_common)
+add_library(example1_common OBJECT)
+set(PROJECT_COMMON example1_common)
 target_compile_features(${PROJECT_COMMON} PUBLIC cxx_std_17)
 set_target_properties(${PROJECT_COMMON} PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(${PROJECT_COMMON} PRIVATE
@@ -22,8 +22,8 @@ gnd_set_warnings(${PROJECT_COMMON})
 gnd_disable_exceptions(${PROJECT_COMMON})
 
 # Platform binary
-add_executable(example2_nucleo)
-set(PROJECT_PLATFORM example2_nucleo)
+add_executable(example1_h533)
+set(PROJECT_PLATFORM example1_h533)
 target_link_libraries(${PROJECT_PLATFORM} PRIVATE ${PROJECT_COMMON})
 target_include_directories(${PROJECT_PLATFORM} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/..        # config-root
@@ -39,7 +39,7 @@ add_subdirectory(../../../extern/minerva minerva)
 add_subdirectory(../../../extern/minerva-h533 minerva-h533)
 
 # Platform-independent application sources (shared with simulation and test build)
-include(../cmake/Example2Sources.cmake)
+include(../cmake/Example1Sources.cmake)
 
 # PSAL sources (firmware only)
 target_sources(${PROJECT_PLATFORM} PRIVATE
@@ -54,10 +54,10 @@ target_sources(${PROJECT_PLATFORM} PRIVATE
 target_link_options(${PROJECT_PLATFORM} PRIVATE
     -T${CMAKE_CURRENT_SOURCE_DIR}/STM32H533xx_FLASH.ld
     -nostartfiles
-    -Wl,-Map=$<TARGET_FILE_DIR:${PROJECT_PLATFORM}>/example2_nucleo.map
+    -Wl,-Map=$<TARGET_FILE_DIR:${PROJECT_PLATFORM}>/example1_h533.map
 )
 add_custom_command(TARGET ${PROJECT_PLATFORM} POST_BUILD
-    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${PROJECT_PLATFORM}> $<TARGET_FILE_DIR:${PROJECT_PLATFORM}>/example2_nucleo.hex
+    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${PROJECT_PLATFORM}> $<TARGET_FILE_DIR:${PROJECT_PLATFORM}>/example1_h533.hex
     COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${PROJECT_PLATFORM}>
     VERBATIM
 )

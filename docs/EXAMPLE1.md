@@ -49,9 +49,9 @@ projects/example1/
     targets/h533/psal/           # PSAL Nucleo-H533RE: main, getTick, Assert-Hook, Fassaden -> minerva-h533, init_stubs.c
     targets/sim/psal/            # PSAL Konsolen-Simulation (Windows): main, Echtzeit-Tick, Tastatur, Fassaden ohne Hardware
     cmake/                      # Example1Sources.cmake: plattformunabhaengige Quellen, von allen Builds eingebunden
-    h533/                       # CMake-Projekt der Firmware Nucleo-H533RE (arm-none-eabi), Linker-Skript
-    sim/                        # CMake-Projekt der Simulation (MSVC)
-    tests/                      # CMake-Projekt und Unit-Tests der Module und PSAL-Hilfsklassen (PC)
+    example1_h533/              # CMake-Projekt der Firmware Nucleo-H533RE (arm-none-eabi), Linker-Skript
+    example1_sim/               # CMake-Projekt der Simulation (MSVC)
+    example1_tests/             # CMake-Projekt und Unit-Tests der Module und PSAL-Hilfsklassen (PC)
     kojin.def.txt               # Eingabe für kojin, bindet die <Modul>.def.txt ein ($Include)
     generate-kojin.bat          # generiert config/ModuleId.h, config/TypeIds.h und src/app/kojin/
 ```
@@ -289,9 +289,9 @@ Vom Herstellercode bleibt nur CMSIS: Startup, `SystemInit`, `IRQn_Type` und der 
 
 | Ziel | Befehle |
 |---|---|
-| PC: Simulation | in `projects/example1/sim`: `cmake --preset Debug`, `cmake --build --preset Debug`; Ergebnis: `build/Debug/example1_sim.exe` |
-| PC: Unit-Tests | in `projects/example1/tests`: `cmake --preset Debug`, `cmake --build --preset Debug`, `ctest --preset Debug` |
-| Nucleo-H533RE | `cmake --preset nucleo-debug` (oder `nucleo-release`), `cmake --build --preset nucleo-debug`; Ergebnis: `build/nucleo-debug/projects/example1/example1_nucleo.elf` und `.hex` |
+| PC: Simulation | in `projects/example1/example1_sim`: `cmake --preset Debug`, `cmake --build --preset Debug`; Ergebnis: `build/Debug/example1_sim.exe` |
+| PC: Unit-Tests | in `projects/example1/example1_tests`: `cmake --preset Debug`, `cmake --build --preset Debug`, `ctest --preset Debug` |
+| Nucleo-H533RE | in `projects/example1/example1_h533`: `cmake --preset Debug` (oder `Release`), `cmake --build --preset Debug`; Ergebnis: `build/Debug/example1_h533.elf` und `.hex` |
 
 Für die Nucleo-Presets wird `arm-none-eabi-gcc` ausschliesslich in der STM32CubeCLT gesucht (Umgebungsvariable `STM32CLT_PATH`, Version im Toolchain-File geprüft). Das MSVC-Preset braucht eine Visual-Studio-Entwicklerumgebung.
 
@@ -316,7 +316,7 @@ Grösse: Release 5,9 KB Flash, 2,5 KB RAM (inkl. Stack und Heap laut Linker-Skri
 - **Weder HAL noch LL:** Takt, GPIO, EXTI, TIM2 und USART2 laufen über die RAL `ral-stm32h5` (`extern/minerva-h533/extern/ral-stm32h5`). Die Instanzen und ihre Adressen erzeugt `targets/h533/board.bat` in `targets/h533/board/`.
 - **Kein SysTick:** Der Update-Interrupt von TIM2 zählt jede Millisekunde den Tick hoch, weckt aus `__WFI()` und setzt PendSV; `getTick()` liest den Zähler.
 - **Startcode:** Die Firmware wird mit `-nostartfiles` gelinkt; den Start übernimmt der `Reset_Handler` von ST. Ohne newlib-`crt0` entfallen stdio, `malloc` und die Syscall-Stubs. `targets/h533/psal/init_stubs.c` liefert die leeren `_init`/`_fini` für `__libc_init_array`.
-- **Herstellercode:** kopiert nach `extern/minerva-h533/third_party/st/` (CMSIS, Apache-2.0, inkl. Startup und `system_stm32h5xx.c` unter `CMSIS/Device/ST/STM32H5xx/Source/Templates/`), mit Lizenzdateien. Das Linker-Skript liegt als Build-Konfiguration in `projects/example1/h533/`. Die Header werden als System-Header eingebunden; die strengen Warnungen gelten nur für eigenen C++-Code.
+- **Herstellercode:** kopiert nach `extern/minerva-h533/third_party/st/` (CMSIS, Apache-2.0, inkl. Startup und `system_stm32h5xx.c` unter `CMSIS/Device/ST/STM32H5xx/Source/Templates/`), mit Lizenzdateien. Das Linker-Skript liegt als Build-Konfiguration in `projects/example1/example1_h533/`. Die Header werden als System-Header eingebunden; die strengen Warnungen gelten nur für eigenen C++-Code.
 - **Statische Objekte:** Treiber-Instanzen und Kompositionen haben Konstruktoren und liegen deshalb in funktionslokalen `static`-Objekten. Sie werden beim ersten Zugriff angelegt, also in `Board::init()` bzw. beim Anlegen der `Application` in `main()`, bevor die Interrupts freigegeben werden. Wegen `-fno-threadsafe-statics` darf der erste Zugriff nicht aus einem Interrupt kommen. Reine PODs (z.B. der Zustand von `CriticalSection` im PSAL) liegen dagegen direkt im anonymen Namespace: Sie werden schon vor `main()` initialisiert.
 - **Volle Buffer** lösen in diesem Beispiel den Assert `AppAssertId::BufferFull` aus: Ein voller Buffer ist hier ein Dimensionierungsfehler. Eine echte Applikation kann an dieser Stelle zählen, melden oder Treiber drosseln. Wie knapp ein Buffer ist, zeigt `takePeak()` (höchster Füllstand seit dem letzten Aufruf, nach einem Überlauf `capacity() + 1`; danach beginnt eine neue Messung).
 - **Assert auf dem Board:** sperrt die Interrupts und bleibt in einer Schleife stehen. Scope und Argument stehen für den Debugger in `g_assertInfo` (`PsalH533.cpp`).

@@ -1,10 +1,11 @@
 @echo off
-rem Writes <project>\msgflow.txt (sender, message, receiver) from the Release firmware build in <project>\h533.
+rem Writes <project>\msgflow.txt (sender, message, receiver) from the Release firmware build in <project>\<name>_h533 (<name>: name of the project folder).
 rem Usage: msgflow.bat <project folder>
 rem Needs python, cmake and ninja in the PATH. The first call creates the Python environment .venv next to this file.
 setlocal
 set "TOOL=%~dp0"
 set "PROJECT=%~f1"
+for %%I in ("%PROJECT%") do set "FIRMWARE=%PROJECT%\%%~nxI_h533"
 set "PYTHON=%TOOL%.venv\Scripts\python.exe"
 
 if not exist "%PYTHON%" (
@@ -13,10 +14,10 @@ if not exist "%PYTHON%" (
 "%PYTHON%" -m pip install --disable-pip-version-check -q -r "%TOOL%requirements.txt" || exit /b 1
 
 rem Configure only: creates compile_commands.json, nothing is built.
-pushd "%PROJECT%\h533" || exit /b 1
+pushd "%FIRMWARE%" || exit /b 1
 cmake --preset Release >nul
 set "RESULT=%ERRORLEVEL%"
 popd
 if not "%RESULT%"=="0" exit /b %RESULT%
 
-"%PYTHON%" "%TOOL%msgflow.py" "%PROJECT%\h533\build\Release" "%PROJECT%\msgflow.txt"
+"%PYTHON%" "%TOOL%msgflow.py" "%FIRMWARE%\build\Release" "%PROJECT%\msgflow.txt"

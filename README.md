@@ -69,15 +69,15 @@ Targets:
 
 ## Build (Nucleo-H533RE)
 
-Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (Empfehlungen in `gnd.code-workspace`), keine ST-Extension. Das CMake-Projekt der Firmware liegt in [projects/example1/h533](projects/example1/h533):
+Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (Empfehlungen in `gnd.code-workspace`), keine ST-Extension. Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
 
 ```
-cd projects/example1/h533
+cd projects/example1/example1_h533
 cmake --preset Debug               # bzw. Release
 cmake --build --preset Debug
 ```
 
-Ergebnis: `example1_nucleo.elf` und `.hex`. Bausteine: Treiber in [extern/minerva-h533/targets/h533/minerva/drv](extern/minerva-h533/targets/h533/minerva/drv), Dispatcher in [extern/minerva/src/minerva](extern/minerva/src/minerva), ST-Header in [extern/minerva-h533/third_party/st](extern/minerva-h533/third_party/st). Details in [docs/EXAMPLE1.md](docs/EXAMPLE1.md).
+Ergebnis: `example1_h533.elf` und `.hex`. Bausteine: Treiber in [extern/minerva-h533/targets/h533/minerva/drv](extern/minerva-h533/targets/h533/minerva/drv), Dispatcher in [extern/minerva/src/minerva](extern/minerva/src/minerva), ST-Header in [extern/minerva-h533/third_party/st](extern/minerva-h533/third_party/st). Details in [docs/EXAMPLE1.md](docs/EXAMPLE1.md).
 
 ## Statische Analyse
 

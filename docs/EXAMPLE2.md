@@ -48,7 +48,7 @@ projects/example2/
     kojin.def.txt               # Eingabe für kojin, bindet die <Modul>.def.txt ein ($Include)
     targets/h533/psal/          # Board (I2C1 an PB6/PB7), Interrupts, PsalH533 (startTransfer, isBusy, result)
     targets/sim/psal/           # simulierte Sensoren (Registermodell) hinter psal::I2c1
-    tests/                      # Modul-Tests mit echtem I2c1Bus auf gemocktem psal::I2c1, SharedBus-Tests
+    example2_tests/             # Modul-Tests mit echtem I2c1Bus auf gemocktem psal::I2c1, SharedBus-Tests
 ```
 
 Neu in den Bibliotheken:
