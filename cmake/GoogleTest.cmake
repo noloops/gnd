@@ -23,4 +23,7 @@ if(MSVC)
 endif()
 
 include(GoogleTest)
-enable_testing()
+# CTest instead of only enable_testing(): writes DartConfiguration.tcl, which ctest -T test (CMake Tools) looks for.
+# The dashboard targets of CTest (Experimental, Nightly, ...) are not wanted.
+set_property(GLOBAL PROPERTY CTEST_TARGETS_ADDED 1)
+include(CTest)
