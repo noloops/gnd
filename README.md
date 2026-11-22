@@ -50,37 +50,94 @@ Das vollständige Beispiel steht in [projects/pc_basic](projects/pc_basic).
 
 ## Devcontainer
 
-Die Toolchain läuft in einem Container (WSL 2 + Docker Engine): Ubuntu 26.04 LTS mit der STM32CubeCLT 1.23.0 (Firmware), Clang 22 (alles, was auf dem PC läuft) und Python mit den Paketen der Tools. Auf Windows braucht es nur VS Code, WSL, Docker und für das Board usbipd-win; Compiler, CMake oder Python werden dort nicht gebraucht. Beschrieben in [.devcontainer/Dockerfile](.devcontainer/Dockerfile).
+Die Toolchain läuft in einem Container (WSL 2 + Docker): Ubuntu 26.04 LTS mit der STM32CubeCLT 1.23.0 (Firmware), Clang 22 (alles, was auf dem PC läuft) und Python mit den Paketen der Tools. Auf Windows braucht es nur VS Code, WSL, Docker und für das Board usbipd-win; Compiler, CMake oder Python werden dort nicht gebraucht (ausser für den [msgflow-Viewer](tools/msgflow_viewer/README.md)). Beschrieben in [.devcontainer/Dockerfile](.devcontainer/Dockerfile).
 
-Einmalig:
+### Einrichten
 
-1. WSL-Instanz mit Docker Engine, z.B. `wsl --install -d Debian --name Devcontainers`, darin Docker Engine nach [docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian/) und `sudo usermod -aG docker $USER`.
-2. Repository **im Linux-Dateisystem** der Instanz klonen (z.B. `~/git/gnd`), nicht unter `/mnt/c`: Zugriffe über die Grenze Windows/Linux sind langsam.
-3. Installer der STM32CubeCLT holen (ST-Konto nötig): *STM32CubeCLT-DEB* 1.23.0 von [st.com](https://www.st.com/en/development-tools/stm32cubeclt.html), die heruntergeladene Datei `stm32cubeclt_1.23.0-Lin-Deb-x86_64.sh.zip` unverändert nach `.devcontainer/downloads/` legen (nicht eingecheckt; das Dockerfile prüft die SHA-256). Das Image enthält damit die STM32CubeCLT und wird nur lokal gebaut, nicht veröffentlicht (ST-Lizenz SLA0048).
-4. VS Code: Erweiterungen *Remote Development* (WSL, Dev Containers) und *Container Tools*.
+Voraussetzung: WSL 2 mit einer Linux-Distribution (Debian, Ubuntu oder eine andere). Ohne WSL zuerst in einer PowerShell als Administrator: `wsl --install -d Debian --name Devcontainers` (danach evtl. Neustart und Befehl wiederholen; beim ersten Start fragt Linux nach Benutzername und Passwort).
 
-Arbeiten: VS Code mit der WSL-Instanz verbinden (*WSL: Connect to WSL using Distro*), *File > Open Workspace from File* > `gnd.code-workspace` im Klon, dann *Dev Containers: Reopen in Container* (der erste Build dauert einige Minuten).
+**In der Linux-Distribution** (Shell: PowerShell → `wsl -d <Distribution>`):
 
-Nach jedem Neubau des Containers (*Dev Containers: Rebuild Container*, nötig nach Änderungen in `.devcontainer/`) installiert VS Code die Erweiterungen neu. Zeigt eine davon in der Erweiterungsansicht *Restart Required* (z.B. Debug Tracker, eine Abhängigkeit von Cortex-Debug), diesen Knopf drücken; sonst startet Cortex-Debug nicht ("GDB executable \"undefined-gdb\" was not found").
-
-### Nucleo-Board im Devcontainer
-
-Das Board (ST-LINK und serielle Konsole) kommt mit [usbipd-win](https://github.com/dorssel/usbipd-win) von Windows nach WSL; der Container sieht es dann ohne Neustart.
-
-Einmalig:
-
-1. usbipd-win installieren (PowerShell als Administrator): `winget install --exact dorssel.usbipd-win`
-2. ST-LINK V3 zur Weitergabe freigeben (PowerShell als Administrator, Board angeschlossen): `usbipd bind --hardware-id 0483:3754`
-3. udev-Regel in der WSL-Instanz, damit der Benutzer des Containers den ST-LINK ohne root öffnen darf (in WSL, im Klon):
+1. **WSL 2 prüfen**: in PowerShell `wsl -l -v`, bei der Distribution muss unter VERSION `2` stehen.
+2. **systemd einschalten**, damit Docker automatisch startet: in `/etc/wsl.conf` muss stehen
 
    ```
-   sudo cp .devcontainer/wsl/49-stlink.rules /etc/udev/rules.d/
-   sudo udevadm control --reload-rules && sudo udevadm trigger
+   [boot]
+   systemd=true
    ```
 
-Nach jedem Einstecken (PowerShell, ohne Administrator): `usbipd attach --wsl --hardware-id 0483:3754`. Solange das Board an WSL hängt, sieht Windows es nicht (auch nicht COM5). Zurück an Windows: `usbipd detach --hardware-id 0483:3754` oder Board ausstecken.
+   (bei neueren Debian- und Ubuntu-Images schon gesetzt). Danach in PowerShell `wsl --shutdown` und die Distribution neu öffnen.
+3. **Docker**, eine der beiden Varianten:
+   - **Docker Engine** in der Distribution nach der Anleitung für die Distribution auf [docs.docker.com/engine/install](https://docs.docker.com/engine/install/), danach `sudo usermod -aG docker $USER`, `wsl --shutdown`, neu öffnen und testen mit `docker run --rm hello-world`.
+   - **Docker Desktop** (falls ohnehin installiert): unter *Settings → Resources → WSL integration* die Distribution einschalten.
+4. **Git**: `git config --global user.name "…"` und `git config --global user.email "…"`. Optional die Windows-Anmeldung für den Push mitbenutzen:
 
-Dann im Container: Debuggen mit *H533: active CMake project*, serielle Konsole mit dem Task *serial: Nucleo console* (115200 Baud, beenden mit Ctrl+A, Ctrl+X).
+   ```
+   git config --global credential.helper "/mnt/c/Program\ Files/Git/mingw64/bin/git-credential-manager.exe"
+   ```
+
+5. **Klonen im Linux-Dateisystem**, nicht unter `/mnt/c` (Zugriffe über die Grenze Windows/Linux sind langsam):
+
+   ```
+   mkdir -p ~/git && cd ~/git && git clone https://github.com/noloops/gnd.git
+   ```
+
+6. **Installer der STM32CubeCLT** (ST-Konto nötig): *STM32CubeCLT-DEB* 1.23.0 von [st.com](https://www.st.com/en/development-tools/stm32cubeclt.html) herunterladen und die Datei unverändert in den Klon legen:
+
+   ```
+   mkdir -p ~/git/gnd/.devcontainer/downloads
+   cp /mnt/c/Users/<Windows-Benutzer>/Downloads/stm32cubeclt_1.23.0-Lin-Deb-x86_64.sh.zip ~/git/gnd/.devcontainer/downloads/
+   ```
+
+   Nicht eingecheckt; das Dockerfile prüft die SHA-256. Das Image enthält damit die STM32CubeCLT und wird nur lokal gebaut, nicht veröffentlicht (ST-Lizenz SLA0048).
+
+**In VS Code** (Windows):
+
+7. **Erweiterungen**: *Remote Development* (enthält WSL und Dev Containers), optional *Container Tools* (zeigt Images und Container).
+8. **Container öffnen**: unten links `><` → *Connect to WSL using Distro…* → die Distribution; *File → Open Workspace from File* → `~/git/gnd/gnd.code-workspace`; dann F1 → *Dev Containers: Reopen in Container*. Der erste Build dauert einige Minuten.
+9. **Nach dem Build**: zeigt eine Erweiterung in der Erweiterungsansicht *Restart Required* (z.B. Debug Tracker, eine Abhängigkeit von Cortex-Debug), diesen Knopf drücken.
+10. **Test**: im CMake-Tab `gnd_tests` mit dem Preset `Debug` wählen, bauen, Tests ausführen.
+
+**Nur für das Nucleo-Board**:
+
+11. **usbipd-win** (PowerShell als Administrator): `winget install --exact dorssel.usbipd-win`, danach eine neue PowerShell öffnen.
+12. **Board freigeben**, einmalig (PowerShell als Administrator, Board angeschlossen): `usbipd bind --hardware-id 0483:3754` (ST-LINK V3 des NUCLEO-H533RE; für ein anderes Board die ID aus `usbipd list`).
+13. **udev-Regel** in der Distribution, einmalig, damit der Benutzer des Containers den ST-LINK ohne root öffnen darf:
+
+    ```
+    sudo cp ~/git/gnd/.devcontainer/wsl/49-stlink.rules /etc/udev/rules.d/
+    sudo udevadm control --reload-rules && sudo udevadm trigger
+    ```
+
+**Optional**:
+
+14. **msgflow-Viewer** unter Windows: [tools/msgflow_viewer/README.md](tools/msgflow_viewer/README.md).
+15. **Arbeitsspeicher von WSL begrenzen** (z.B. auf Laptops mit 16 GB): `C:\Users\<Windows-Benutzer>\.wslconfig` mit
+
+    ```
+    [wsl2]
+    memory=6GB
+
+    [experimental]
+    autoMemoryReclaim=gradual
+    sparseVhd=true
+    ```
+
+    (wirkt nach `wsl --shutdown`).
+
+### Arbeiten
+
+VS Code mit der WSL-Distribution verbinden, `gnd.code-workspace` im Klon öffnen, *Dev Containers: Reopen in Container*. Im Container liegt der Klon unter `/workspaces/gnd`.
+
+Nach jedem Neubau des Containers (*Dev Containers: Rebuild Container*, nötig nach Änderungen in `.devcontainer/`) installiert VS Code die Erweiterungen neu; bei *Restart Required* wie in Punkt 9 den Knopf drücken, sonst startet Cortex-Debug nicht ("GDB executable \"undefined-gdb\" was not found").
+
+### Nucleo-Board
+
+Das Board (ST-LINK und serielle Konsole) kommt mit [usbipd-win](https://github.com/dorssel/usbipd-win) von Windows nach WSL; der Container sieht es dann ohne Neustart. Einrichten: Punkte 11 bis 13.
+
+Nach jedem Einstecken (PowerShell, ohne Administrator): `usbipd attach --wsl --hardware-id 0483:3754`. Solange das Board an WSL hängt, sieht Windows es nicht (auch nicht seinen COM-Port). Zurück an Windows: `usbipd detach --hardware-id 0483:3754` oder Board ausstecken.
+
+Im Container: Debuggen mit *H533: active CMake project*, serielle Konsole mit dem Task *serial: Nucleo console* (115200 Baud, beenden mit Ctrl+A, Ctrl+X).
 
 ## Build (PC)
 
@@ -115,7 +172,7 @@ Projekte:
 
 ## Build (Nucleo-H533RE)
 
-Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (im Devcontainer installiert, Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (installiert der Devcontainer), keine ST-Extension. Flashen und Debuggen: [Nucleo-Board im Devcontainer](#nucleo-board-im-devcontainer). Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
+Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (im Devcontainer installiert, Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (installiert der Devcontainer), keine ST-Extension. Flashen und Debuggen: [Nucleo-Board](#nucleo-board). Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
 
 ```
 cd projects/example1/example1_h533

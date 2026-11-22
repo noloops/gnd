@@ -64,7 +64,7 @@
 				"serverArgs": ["-m", "1"],
 				"runToEntryPoint": "main",
 				"armToolchainPath": "${env:STM32CLT_PATH}/GNU-tools-for-STM32/bin",
-				// The board must be attached to WSL (usbipd attach, README.md "Nucleo-Board im Devcontainer").
+				// The board must be attached to WSL (usbipd attach, README.md "Nucleo-Board").
 				"serverpath": "${env:STM32CLT_PATH}/STLink-gdb-server/bin/ST-LINK_gdbserver",
 				"stm32cubeprogrammer": "${env:STM32CLT_PATH}/STM32CubeProgrammer/bin",
 				"svdFile": "${env:STM32CLT_PATH}/STMicroelectronics_CMSIS_SVD/STM32H533.svd"
