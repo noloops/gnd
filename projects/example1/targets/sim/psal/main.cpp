@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
 // SPDX-License-Identifier: BSL-1.0
 
-// Console simulation of example1 (Windows): same application as on the Nucleo board, with hardware and
+// Console simulation of example1 (Windows console or POSIX terminal): same application as on the Nucleo board, with hardware and
 // interrupts simulated in real time (1 tick = 1 ms).
 //
 // Keys (no echo): F1 = button click, F2 = glitch (too short, must be filtered by the debouncing),
@@ -10,11 +10,10 @@
 // The high-priority context runs like PendSV: at once when requested, also in the middle of a low-priority
 // handler (see Simulation::requestHighPrio()).
 
-#include <conio.h>
-
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <thread>
 
 #include "gnd/RawMsg.h"
@@ -22,6 +21,7 @@
 #include "minerva/Dispatcher.h"
 #include "minerva/DriverMsgs.h"
 
+#include "psal/Keyboard.h"
 #include "psal/Simulation.h"
 
 #include "app/AppAsserts.h"
@@ -72,33 +72,32 @@ namespace {
 	}
 
 	/// Processes all pending keys. Returns false on Esc.
-	bool handleKeys(Tick const now, Button& button) noexcept {
-		constexpr int kFunctionKeyPrefix {0};    // first code of F1 .. F10
-		constexpr int kExtendedKeyPrefix {0xE0}; // first code of arrow keys etc.
-		constexpr int kEscapeKey {27};
+	bool handleKeys(psal::sim::Keyboard const& keyboard, Tick const now, Button& button) noexcept {
+		using psal::sim::Key;
+		constexpr Tick kButtonHoldTime {100U}; // longer than the debounce time: a click
+		static_assert(kButtonHoldTime > app::ButtonModule::kDebounceTime, "a click must outlast the debounce time");
+		constexpr Tick kGlitchHoldTime {(app::ButtonModule::kDebounceTime * 8U) / 10U}; // 80 %: filtered
 
-		while (_kbhit() != 0) {
-			int const key {_getch()};
-			if ((key == kFunctionKeyPrefix) || (key == kExtendedKeyPrefix)) {
-				int const code {_getch()}; // function and arrow keys deliver a second code
-				constexpr int kButtonKey {59}; // F1, second code
-				constexpr int kGlitchKey {60}; // F2, second code
-				constexpr Tick kButtonHoldTime {100U}; // longer than the debounce time: a click
-				static_assert(kButtonHoldTime > app::ButtonModule::kDebounceTime,
-				              "a click must outlast the debounce time");
-				constexpr Tick kGlitchHoldTime {(app::ButtonModule::kDebounceTime * 8U) / 10U}; // 80 %: filtered
-				if ((key == kFunctionKeyPrefix) && (code == kButtonKey)) {
-					pressButton(now, kButtonHoldTime, button);
-				} else if ((key == kFunctionKeyPrefix) && (code == kGlitchKey)) {
-					pressButton(now, kGlitchHoldTime, button);
-				} else {
-					// other function and arrow keys are ignored
-				}
-			} else if (key == kEscapeKey) {
-				return false;
-			} else {
-				sendSerial(static_cast<char>(key));
-				sendSerial('\r');
+		for (std::optional<Key> key {keyboard.read()}; key.has_value(); key = keyboard.read()) {
+			switch (key->type) {
+				case Key::Type::Character:
+					sendSerial(key->character);
+					sendSerial('\r');
+					break;
+				case Key::Type::Function:
+					if (key->number == 1U) {
+						pressButton(now, kButtonHoldTime, button);
+					} else if (key->number == 2U) {
+						pressButton(now, kGlitchHoldTime, button);
+					} else {
+						// other function keys are ignored
+					}
+					break;
+				case Key::Type::Escape:
+					return false;
+				case Key::Type::Other:
+				default:
+					break; // arrow keys etc. are ignored
 			}
 		}
 		return true;
@@ -118,6 +117,7 @@ int main() {
 	Clock::time_point const start {Clock::now()};
 	Tick now {0U};
 	Button button {false, 0U};
+	psal::sim::Keyboard const keyboard {};
 	bool running {true};
 	while (running) {
 		// Catch up with real time: one tick interrupt per elapsed millisecond.
@@ -128,7 +128,7 @@ int main() {
 			tick(now, button);
 		}
 
-		running = handleKeys(now, button);
+		running = handleKeys(keyboard, now, button);
 		application.work();
 
 		if (application.isHighPrioIdle() && application.isLowPrioIdle()) {

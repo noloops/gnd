@@ -1,4 +1,4 @@
-# Console simulation of example1 (Windows, MSVC): the application with the PSAL from targets/sim/psal.
+# Console simulation of example1 (Windows console or POSIX terminal) with the PSAL from targets/sim/psal.
 
 cmake_minimum_required(VERSION 3.28)
 project(example1_sim LANGUAGES CXX)
@@ -26,6 +26,7 @@ include(../cmake/Example1Sources.cmake)
 
 # Simulation PSAL
 target_sources(${PROJECT_COMMON} PRIVATE
+    ../targets/sim/psal/Keyboard.cpp
     ../targets/sim/psal/main.cpp
     ../targets/sim/psal/PsalSim.cpp
 )

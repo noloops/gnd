@@ -1,17 +1,16 @@
 // Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
 // SPDX-License-Identifier: BSL-1.0
 
-// Console simulation of example2 (Windows): same application as on the Nucleo board, with hardware and
+// Console simulation of example2 (Windows console or POSIX terminal): same application as on the Nucleo board, with hardware and
 // interrupts simulated in real time (1 tick = 1 ms). The sensors are simulated behind psal::I2c1.
 //
 // Keys (no echo, the console echoes): characters and Enter go to the serial input as a terminal sends them,
 // F1 / F2 / F3 / F4 = disconnect / connect the simulated STTS22H / LPS22DF / SHT40 / LSM6DSV16X, Esc = quit.
 
-#include <conio.h>
-
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <thread>
 
 #include "gnd/RawMsg.h"
@@ -19,6 +18,7 @@
 #include "minerva/Dispatcher.h"
 #include "minerva/DriverMsgs.h"
 
+#include "psal/Keyboard.h"
 #include "psal/Simulation.h"
 
 #include "app/AppAsserts.h"
@@ -60,34 +60,31 @@ namespace {
 	}
 
 	/// Processes all pending keys. Returns false on Esc.
-	bool handleKeys() noexcept {
-		constexpr int kFunctionKeyPrefix {0};    // first code of F1 .. F10
-		constexpr int kExtendedKeyPrefix {0xE0}; // first code of arrow keys etc.
-		constexpr int kEscapeKey {27};
-
-		while (_kbhit() != 0) {
-			int const key {_getch()};
-			if ((key == kFunctionKeyPrefix) || (key == kExtendedKeyPrefix)) {
-				int const code {_getch()}; // function and arrow keys deliver a second code
-				constexpr int kF1 {59};    // second code
-				constexpr int kF2 {60};
-				constexpr int kF3 {61};
-				constexpr int kF4 {62};
-				if ((key == kFunctionKeyPrefix) && (code == kF1)) {
-					printConnected("STTS22H", psal::sim::Simulation::toggleStts22hConnected());
-				} else if ((key == kFunctionKeyPrefix) && (code == kF2)) {
-					printConnected("LPS22DF", psal::sim::Simulation::toggleLps22dfConnected());
-				} else if ((key == kFunctionKeyPrefix) && (code == kF3)) {
-					printConnected("SHT40", psal::sim::Simulation::toggleSht40Connected());
-				} else if ((key == kFunctionKeyPrefix) && (code == kF4)) {
-					printConnected("LSM6DSV16X", psal::sim::Simulation::toggleLsm6dsv16xConnected());
-				} else {
-					// other function and arrow keys are ignored
-				}
-			} else if (key == kEscapeKey) {
-				return false;
-			} else {
-				sendSerial(static_cast<char>(key));
+	bool handleKeys(psal::sim::Keyboard const& keyboard) noexcept {
+		using psal::sim::Key;
+		for (std::optional<Key> key {keyboard.read()}; key.has_value(); key = keyboard.read()) {
+			switch (key->type) {
+				case Key::Type::Character:
+					sendSerial(key->character);
+					break;
+				case Key::Type::Function:
+					if (key->number == 1U) {
+						printConnected("STTS22H", psal::sim::Simulation::toggleStts22hConnected());
+					} else if (key->number == 2U) {
+						printConnected("LPS22DF", psal::sim::Simulation::toggleLps22dfConnected());
+					} else if (key->number == 3U) {
+						printConnected("SHT40", psal::sim::Simulation::toggleSht40Connected());
+					} else if (key->number == 4U) {
+						printConnected("LSM6DSV16X", psal::sim::Simulation::toggleLsm6dsv16xConnected());
+					} else {
+						// other function keys are ignored
+					}
+					break;
+				case Key::Type::Escape:
+					return false;
+				case Key::Type::Other:
+				default:
+					break; // arrow keys etc. are ignored
 			}
 		}
 		return true;
@@ -107,6 +104,7 @@ int main() {
 
 	Clock::time_point const start {Clock::now()};
 	Tick now {0U};
+	psal::sim::Keyboard const keyboard {};
 	bool running {true};
 	while (running) {
 		// Catch up with real time: one tick interrupt per elapsed millisecond.
@@ -117,7 +115,7 @@ int main() {
 			tick();
 		}
 
-		running = handleKeys();
+		running = handleKeys(keyboard);
 		runHighPrioIfRequested();
 		application.work();
 		runHighPrioIfRequested();

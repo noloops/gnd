@@ -47,7 +47,7 @@ projects/example1/
     src/app/messages/           # Messages der Applikation
     src/app/kojin/              # generiert, namespace kojin: MsgDispatch (handleRawMsg() pro Modul), Structs und Dispatch-Klassen der Gruppen, KojinAsserts, GndVersion
     targets/h533/psal/           # PSAL Nucleo-H533RE: main, getTick, Assert-Hook, Fassaden -> minerva-h533, init_stubs.c
-    targets/sim/psal/            # PSAL Konsolen-Simulation (Windows): main, Echtzeit-Tick, Tastatur, Fassaden ohne Hardware
+    targets/sim/psal/            # PSAL Konsolen-Simulation (Windows/POSIX): main, Echtzeit-Tick, Tastatur (Keyboard), Fassaden ohne Hardware
     cmake/                      # Example1Sources.cmake: plattformunabhaengige Quellen, von allen Builds eingebunden
     example1_h533/              # CMake-Projekt der Firmware Nucleo-H533RE (arm-none-eabi), Linker-Skript
     example1_sim/               # CMake-Projekt der Simulation (MSVC)
