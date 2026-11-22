@@ -1,11 +1,12 @@
 {
-	// Ein Workspace-Ordner pro CMake-Projekt; der Name ist der Verzeichnisname (CMake Tools zeigt im CMake-Tab
-	// immer den Verzeichnisnamen an, nicht den Namen hier). "gnd" ist kein CMake-Projekt (kein CMakeLists.txt),
-	// nur ein Browser fuer lib/, cmake/, docs/.
+	// One workspace folder per CMake project; its name is the folder name (the CMake tab of CMake Tools always shows
+	// the folder name, not the name given here). "gnd" is not a CMake project (no CMakeLists.txt), only a browser
+	// for lib/, cmake/, docs/.
 	//
-	// CMake-Tab: Folder waehlen -> Preset -> Build.
-	// - PC-Projekte (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): MSVC, nur Debug, Debuggen mit F5.
-	// - exampleN_h533: arm-none-eabi (Nucleo-H533RE), Flashen und Debuggen mit F5.
+	// CMake tab: select folder -> preset -> build. Run & Debug always starts the active CMake project (see "launch").
+	// - PC projects (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): MSVC, Debug only,
+	//   "PC: active CMake project" (simulations: "..., own console (sim)").
+	// - exampleN_h533: arm-none-eabi (Nucleo-H533RE), flash and debug with "H533: active CMake project".
 	"folders": [
 		{ "name": "gnd",            "path": "." },
 		{ "name": "gnd_tests",      "path": "projects/gnd_tests" },
@@ -23,8 +24,8 @@
 		"cmake.useCMakePresets": "always",
 		// Aktives Projekt wechselt nicht mit dem geoeffneten Editor.
 		"cmake.autoSelectActiveFolder": false,
-		// Code-Navigation: clangd mit compile_commands.json (siehe .clangd der Projekte). Die System-Header von
-		// arm-none-eabi-gcc (STM32CubeCLT) fragt clangd beim Compiler selbst ab.
+		// Code navigation: clangd with compile_commands.json (see .clangd of the projects). clangd queries the system
+		// headers of arm-none-eabi-gcc (STM32CubeCLT) from the compiler itself.
 		"clangd.arguments": [
 			"--query-driver=**/arm-none-eabi-gcc*,**/arm-none-eabi-g++*"
 		],
@@ -33,9 +34,69 @@
 	"extensions": {
 		"recommendations": [
 			"ms-vscode.cmake-tools",
-			"ms-vscode.cpptools",        // nur fuer den MSVC-Debugger (cppvsdbg) der PC-Projekte
+			"ms-vscode.cpptools",        // only for the MSVC debugger (cppvsdbg) of the PC projects
 			"llvm-vs-code-extensions.vscode-clangd",
 			"marus25.cortex-debug"
+		]
+	},
+	// Debugging: what is started is determined by the CMake tab alone (active folder, preset, launch target). Here
+	// only the "how" is selected: board or PC. The active project is built first (task "CMake: build").
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				// Flash and debug on the Nucleo-H533RE: Cortex-Debug with the ST-LINK_gdbserver of the STM32CubeCLT.
+				"name": "H533: active CMake project",
+				"type": "cortex-debug",
+				"request": "launch",
+				"servertype": "stlink",
+				"cwd": "${command:cmake.activeFolderPath}",
+				"executable": "${command:cmake.launchTargetPath}",
+				"preLaunchTask": "CMake: build",
+				"device": "STM32H533RE",
+				"interface": "swd",
+				// STM32H5: the Cortex-M33 is on access port 1 (AP 0 results in "Target unknown error 32").
+				"serverArgs": ["-m", "1"],
+				"runToEntryPoint": "main",
+				"armToolchainPath": "${env:STM32CLT_PATH}/GNU-tools-for-STM32/bin",
+				"serverpath": "${env:STM32CLT_PATH}/STLink-gdb-server/bin/ST-LINK_gdbserver.exe",
+				"stm32cubeprogrammer": "${env:STM32CLT_PATH}/STM32CubeProgrammer/bin",
+				"svdFile": "${env:STM32CLT_PATH}/STMicroelectronics_CMSIS_SVD/STM32H533.svd"
+			},
+			{
+				// Tests, pc_basic: output in the integrated terminal, stays visible after the end.
+				"name": "PC: active CMake project",
+				"type": "cppvsdbg",
+				"request": "launch",
+				"program": "${command:cmake.launchTargetPath}",
+				"cwd": "${command:cmake.activeFolderPath}",
+				"preLaunchTask": "CMake: build",
+				"console": "integratedTerminal"
+			},
+			{
+				// Simulations: own console window, the keyboard is read directly from the console without echo
+				// (_getch), which does not work in the integrated terminal.
+				"name": "PC: active CMake project, own console (sim)",
+				"type": "cppvsdbg",
+				"request": "launch",
+				"program": "${command:cmake.launchTargetPath}",
+				"cwd": "${command:cmake.activeFolderPath}",
+				"preLaunchTask": "CMake: build",
+				"console": "externalTerminal"
+			}
+		]
+	},
+	"tasks": {
+		"version": "2.0.0",
+		"tasks": [
+			{
+				// Build of the active CMake project with the selected preset.
+				"label": "CMake: build",
+				"type": "cmake",
+				"command": "build",
+				"problemMatcher": ["$gcc", "$msCompile"],
+				"group": { "kind": "build", "isDefault": true }
+			}
 		]
 	}
 }

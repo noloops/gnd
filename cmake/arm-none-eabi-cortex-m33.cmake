@@ -1,15 +1,15 @@
-# Toolchain fuer Cortex-M33 (z.B. STM32H533, Nucleo-H533RE) mit arm-none-eabi-gcc.
-# Einzige Quelle ist die STM32CubeCLT (Umgebungsvariable STM32CLT_PATH): kein Fallback auf den PATH, damit nie
-# unbemerkt ein anderer Compiler verwendet wird. Die erwartete Version wird geprueft.
+# Toolchain for Cortex-M33 (e.g. STM32H533, Nucleo-H533RE) with arm-none-eabi-gcc.
+# The only source is the STM32CubeCLT (environment variable STM32CLT_PATH): no fallback to the PATH, so that another
+# compiler is never used unnoticed. The expected version is checked.
 
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-set(ARM_TOOLCHAIN_VERSION 14.3.1) # GNU Tools for STM32 aus der STM32CubeCLT 1.23.0
+set(ARM_TOOLCHAIN_VERSION 14.3.1) # GNU Tools for STM32 from the STM32CubeCLT 1.23.0
 
 if(NOT DEFINED ENV{STM32CLT_PATH})
-	message(FATAL_ERROR "STM32CLT_PATH ist nicht gesetzt: STM32CubeCLT installieren (setzt die Variable) und VS Code bzw. die Shell neu starten.")
+	message(FATAL_ERROR "STM32CLT_PATH is not set: install the STM32CubeCLT (sets the variable) and restart VS Code or the shell.")
 endif()
 file(TO_CMAKE_PATH "$ENV{STM32CLT_PATH}" STM32CLT_PATH)
 set(ARM_TOOLCHAIN_BIN "${STM32CLT_PATH}/GNU-tools-for-STM32/bin")
@@ -22,7 +22,7 @@ set(CMAKE_ASM_COMPILER ${CMAKE_C_COMPILER})
 
 execute_process(COMMAND ${CMAKE_C_COMPILER} -dumpfullversion OUTPUT_VARIABLE ARM_GCC_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
 if(NOT ARM_GCC_VERSION VERSION_EQUAL ARM_TOOLCHAIN_VERSION)
-	message(FATAL_ERROR "arm-none-eabi-gcc ${ARM_GCC_VERSION} in ${ARM_TOOLCHAIN_BIN}, erwartet ${ARM_TOOLCHAIN_VERSION}: STM32CLT_PATH zeigt auf die falsche STM32CubeCLT.")
+	message(FATAL_ERROR "arm-none-eabi-gcc ${ARM_GCC_VERSION} in ${ARM_TOOLCHAIN_BIN}, expected ${ARM_TOOLCHAIN_VERSION}: STM32CLT_PATH points to the wrong STM32CubeCLT.")
 endif()
 
 set(ARM_CPU_FLAGS "-mcpu=cortex-m33 -mthumb -mfpu=fpv5-sp-d16 -mfloat-abi=hard")
