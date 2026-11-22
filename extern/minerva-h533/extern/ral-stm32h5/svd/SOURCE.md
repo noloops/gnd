@@ -17,4 +17,4 @@ The file is stored byte for byte (`-text` in `.gitattributes`); every generated 
 
 1. Copy `out/st/stm32h5/STM32H533.svd` of the repository `svd` here, unchanged.
 2. Update the commit and the SHA-256 above.
-3. Run `gen_ral.bat` and review the changes of the generated files.
+3. Run `python extern/ralgen/gen_ral.py ral.toml` in this folder and review the changes of the generated files.

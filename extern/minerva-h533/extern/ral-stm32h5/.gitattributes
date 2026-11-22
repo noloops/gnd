@@ -1,7 +1,5 @@
 # The library brings its own rules, also as a copy or submodule in another repository:
 # LF everywhere, because the generators compare their output byte for byte (--check), also with core.autocrlf.
 * text=auto eol=lf
-# Batch files need CRLF for cmd.exe.
-*.bat text eol=crlf
 # The SVD file byte for byte: generated files name its SHA-256.
 *.svd -text

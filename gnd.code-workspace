@@ -96,6 +96,92 @@
 				"command": "build",
 				"problemMatcher": ["$gcc", "$msCompile"],
 				"group": { "kind": "build", "isDefault": true }
+			},
+			// Generators and tools (Terminal > Run Task). Each one is a plain Python CLI, started in the folder gnd;
+			// the same command line works in a shell. Arguments: see the docstring of the script.
+			{
+				// config/ModuleId.h, config/TypeIds.h and src/app/kojin/ from kojin.def.txt.
+				"label": "kojin: example1",
+				"type": "process",
+				"command": "python",
+				"args": ["extern/kojin/kojin.py", "projects/example1/kojin.def.txt"],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				"label": "kojin: example2",
+				"type": "process",
+				"command": "python",
+				"args": ["extern/kojin/kojin.py", "projects/example2/kojin.def.txt"],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				// Board of example1 on the Nucleo-H533RE: targets/h533/board/Board.h and Board.cpp, one function per
+				// peripheral instance that the PSAL uses (e.g. board::gpioa()), with its address.
+				"label": "board: example1",
+				"type": "process",
+				"command": "python",
+				"args": [
+					"extern/minerva-h533/extern/ral-stm32h5/extern/ralgen/gen_board.py",
+					"--device", "extern/minerva-h533/extern/ral-stm32h5/devices/stm32h533.json",
+					"--output", "projects/example1/targets/h533/board",
+					"EXTI", "FLASH", "GPIOA", "GPIOC", "ICACHE", "PWR", "RCC", "TIM2", "USART2"
+				],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				"label": "board: example2",
+				"type": "process",
+				"command": "python",
+				"args": [
+					"extern/minerva-h533/extern/ral-stm32h5/extern/ralgen/gen_board.py",
+					"--device", "extern/minerva-h533/extern/ral-stm32h5/devices/stm32h533.json",
+					"--output", "projects/example2/targets/h533/board",
+					"FLASH", "GPIOA", "GPIOB", "I2C1", "ICACHE", "PWR", "RCC", "TIM2", "USART2"
+				],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				// msgflow.txt (sender, message, receiver) from the Release configuration of example1_h533.
+				"label": "msgflow: example1",
+				"type": "process",
+				"command": "python",
+				"args": ["tools/msgflow/msgflow.py", "projects/example1"],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				"label": "msgflow: example2",
+				"type": "process",
+				"command": "python",
+				"args": ["tools/msgflow/msgflow.py", "projects/example2"],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				// Drop a project folder (with msgflow.txt and kojin.def.txt) into the window.
+				"label": "msgflow: viewer",
+				"type": "process",
+				"command": "python",
+				"args": ["tools/msgflow/viewer.py"],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
+			},
+			{
+				// Register access layer of ral-stm32h5: src/periph/, devices/ and tests/LayoutTest.cpp from ral.toml
+				// and svd/STM32H533.svd.
+				"label": "ral: stm32h5",
+				"type": "process",
+				"command": "python",
+				"args": [
+					"extern/minerva-h533/extern/ral-stm32h5/extern/ralgen/gen_ral.py",
+					"extern/minerva-h533/extern/ral-stm32h5/ral.toml"
+				],
+				"options": { "cwd": "${workspaceFolder:gnd}" },
+				"problemMatcher": []
 			}
 		]
 	}

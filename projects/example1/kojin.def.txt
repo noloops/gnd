@@ -1,4 +1,4 @@
-# example1: modules and the messages they receive, input for kojin (generate-kojin.bat).
+# example1: modules and the messages they receive, input for kojin (task "kojin: example1").
 # The $IncludePath folders must match the include directories in CMake.
 
 $Config config/

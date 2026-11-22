@@ -11,7 +11,7 @@ Usage (Python 3.11 or newer, no packages):
     --check    only compares; exit code 1 if a file is not up to date
     INSTANCE   the instances that the application uses, e.g. USART2 I2C1 GPIOA EXTI
 
-The application calls it from a batch file with the arguments written there (see app/board.bat).
+The application calls it with the device and the instances of its board, e.g. from a VS Code task.
 
 Output in the output folder:
 

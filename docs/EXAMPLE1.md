@@ -53,7 +53,6 @@ projects/example1/
     example1_sim/               # CMake-Projekt der Simulation (MSVC)
     example1_tests/             # CMake-Projekt und Unit-Tests der Module und PSAL-Hilfsklassen (PC)
     kojin.def.txt               # Eingabe für kojin, bindet die <Modul>.def.txt ein ($Include)
-    generate-kojin.bat          # generiert config/ModuleId.h, config/TypeIds.h und src/app/kojin/
 ```
 
 **Abhängigkeitsregeln** (Richtung von oben nach unten, nie umgekehrt):
@@ -96,7 +95,7 @@ Treiber (ISR) / Modul
 
 - **Verteilen nach Bereichen:** Die ModuleIds jedes Kontexts sind aufeinanderfolgend, damit `Application::push()` keinen `switch` über alle Module braucht. `config/ModuleId.h` ist generiert; die Bereichsgrenzen stehen als `kModuleIdFirst`/`kModuleIdLast` in den generierten Dispatch-Klassen und werden direkt als `config::ModuleId` verglichen, siehe [kojin](../extern/kojin/README.md).
 - **Konvention (umgesetzt):** Jedes Modul hat ein `handleRawMsg(RawMsg const&)`, das selbst über die `typeId` verzweigt und `dispatch<T>(rawMsg, *this)` aufruft. Eine unbekannte Message führt zu `kojin_assert(…, UnexpectedMessage)` (Scope `KojinScope`). Die Kontexte verteilen dann nur nach `receiver`, und das Wissen über Message-Typen bleibt beim Modul. `handleRawMsg()` und das Verteilen nach `receiver` sind generiert: `ApplicationHighPrio` und `ApplicationLowPrio` halten die Module im generierten Struct (`kojin::HighPrioModules` bzw. `kojin::LowPrioModules`, per Aggregatinitialisierung) und rufen die generierte Dispatch-Klasse auf; von Hand bleiben Buffer, `TimeoutManager`, `work()` und die Konstruktor-Argumente der Module, siehe [kojin](../extern/kojin/README.md).
-- **Generierung:** `config/ModuleId.h`, `config/TypeIds.h` und die Dateien in `src/app/kojin/` werden aus `kojin.def.txt` und den Moduldefinitionen `<Modul>.def.txt` erzeugt (`generate-kojin.bat`, Skript `extern/kojin/kojin.py`, braucht nur ein installiertes Python 3). Format, Regeln und Konventionen: [kojin](../extern/kojin/README.md) und der Docstring des Skripts. Kurz:
+- **Generierung:** `config/ModuleId.h`, `config/TypeIds.h` und die Dateien in `src/app/kojin/` werden aus `kojin.def.txt` und den Moduldefinitionen `<Modul>.def.txt` erzeugt (Task `kojin: example1`, Skript `extern/kojin/kojin.py`, braucht nur ein installiertes Python 3). Format, Regeln und Konventionen: [kojin](../extern/kojin/README.md) und der Docstring des Skripts. Kurz:
 
   ```text
   # kojin.def.txt
@@ -313,7 +312,7 @@ Grösse: Release 5,9 KB Flash, 2,5 KB RAM (inkl. Stack und Heap laut Linker-Skri
 
 ### Umsetzungsdetails
 
-- **Weder HAL noch LL:** Takt, GPIO, EXTI, TIM2 und USART2 laufen über die RAL `ral-stm32h5` (`extern/minerva-h533/extern/ral-stm32h5`). Die Instanzen und ihre Adressen erzeugt `targets/h533/board.bat` in `targets/h533/board/`.
+- **Weder HAL noch LL:** Takt, GPIO, EXTI, TIM2 und USART2 laufen über die RAL `ral-stm32h5` (`extern/minerva-h533/extern/ral-stm32h5`). Die Instanzen und ihre Adressen erzeugt der Task `board: example1` (`gen_board.py`) in `targets/h533/board/`; die Liste der Instanzen steht im Task in `gnd.code-workspace`.
 - **Kein SysTick:** Der Update-Interrupt von TIM2 zählt jede Millisekunde den Tick hoch, weckt aus `__WFI()` und setzt PendSV; `getTick()` liest den Zähler.
 - **Startcode:** Die Firmware wird mit `-nostartfiles` gelinkt; den Start übernimmt der `Reset_Handler` von ST. Ohne newlib-`crt0` entfallen stdio, `malloc` und die Syscall-Stubs. `targets/h533/psal/init_stubs.c` liefert die leeren `_init`/`_fini` für `__libc_init_array`.
 - **Herstellercode:** kopiert nach `extern/minerva-h533/third_party/st/` (CMSIS, Apache-2.0, inkl. Startup und `system_stm32h5xx.c` unter `CMSIS/Device/ST/STM32H5xx/Source/Templates/`), mit Lizenzdateien. Das Linker-Skript liegt als Build-Konfiguration in `projects/example1/example1_h533/`. Die Header werden als System-Header eingebunden; die strengen Warnungen gelten nur für eigenen C++-Code.

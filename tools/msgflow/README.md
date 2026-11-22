@@ -1,6 +1,6 @@
 # msgflow
 
-msgflow analyzes the source code of a firmware project for call sites of the static method template `minerva::Dispatcher::sendMsg`, including the message-type and the receiver enum (which are known at compile time). Run `projects/<project>/generate-msgflow.bat` to analyze a project, the result is written to `projects/<project>/msgflow.txt`. You can visualize the analysis using `msgflow-viewer.bat` by dragging the project folder into its window.
+msgflow analyzes the source code of a firmware project for call sites of the static method template `minerva::Dispatcher::sendMsg`, including the message-type and the receiver enum (which are known at compile time). Run the VS Code task `msgflow: <project>` (or `python tools/msgflow/msgflow.py projects/<project>` in the folder gnd) to analyze a project, the result is written to `projects/<project>/msgflow.txt`. You can visualize the analysis using the task `msgflow: viewer` (`python tools/msgflow/viewer.py`) by dragging the project folder into its window.
 
 ## Technologies and how they work together
 
@@ -49,5 +49,4 @@ A **Python library** (also called a package) is code that others have written fo
 
 - **Python 3** from [python.org](https://www.python.org/downloads/), with `python` in the PATH.
 - **STM32CubeCLT**, which contains arm-none-eabi-gcc, CMake and [Ninja](https://ninja-build.org) (the build tool used by CMake), with these in the PATH. It is needed for the firmware build anyway.
-
-Everything else is installed automatically. On its first run, `msgflow.bat` creates a [virtual Python environment](https://docs.python.org/3/library/venv.html) in `tools/msgflow/.venv/`: a private folder with its own copy of the Python libraries, separate from the rest of the computer. pip then installs the libraries listed in `requirements.txt` into it, with fixed versions, so everybody uses the same ones. This needs access to PyPI once. The folder is not checked in.
+- **The Python libraries** listed in `requirements.txt`, with fixed versions, so everybody uses the same ones. pip installs them once (needs access to PyPI): `python -m pip install -r tools/msgflow/requirements.txt`.

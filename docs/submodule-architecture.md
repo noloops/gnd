@@ -143,7 +143,7 @@ minerva-h533/
 ### `kojin` (tool)
 
 Code generator (Python 3) for applications on gnd: ModuleIds, TypeIds and the wiring of the modules
-(`src/app/kojin/`, namespace `kojin`). Not a library: the product calls it from `generate-kojin.bat` and
+(`src/app/kojin/`, namespace `kojin`). Not a library: the product calls it from a VS Code task (`kojin: <project>`) and
 commits the generated files; CMake does not use the submodule. gnd does not know it. See
 `extern/kojin/README.md`.
 

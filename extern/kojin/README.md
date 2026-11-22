@@ -11,7 +11,7 @@ kojin/
     README.md
 ```
 
-Aufruf: `python kojin.py <Definitionsdatei>`. In den Projekten ruft ihn `generate-kojin.bat` auf, die Definitionsdatei heisst dort `kojin.def.txt` (der Name ist frei).
+Aufruf: `python kojin.py <Definitionsdatei>`. In gnd rufen ihn die VS-Code-Tasks `kojin: <Projekt>` auf, die Definitionsdatei heisst dort `kojin.def.txt` (der Name ist frei).
 
 gnd und seine Tests kennen kojin nicht. Programme ohne kojin schreiben `config/ModuleId.h` und `config/TypeIds.h` von Hand, wie es der Config-Contract von gnd verlangt.
 
