@@ -1,11 +1,9 @@
-* text=auto
+# LF everywhere, also on Windows with core.autocrlf: the same files in the WSL 2 devcontainer, and the generators
+# compare their output byte for byte (--check).
+* text=auto eol=lf
 
 *.h     text diff=cpp
 *.cpp   text diff=cpp
-*.md    text
-*.json  text
-*.cmake text
-CMakeLists.txt text
 
-*.cmd   text eol=crlf
+# Batch files need CRLF for cmd.exe.
 *.bat   text eol=crlf
