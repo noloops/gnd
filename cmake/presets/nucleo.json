@@ -4,7 +4,7 @@
     {
       "name": "nucleo-base",
       "hidden": true,
-      "description": "arm-none-eabi-gcc aus dem PATH oder der STM32CubeCLT (STM32CLT_PATH)",
+      "description": "arm-none-eabi-gcc aus der STM32CubeCLT (STM32CLT_PATH)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "toolchainFile": "${fileDir}/../arm-none-eabi-cortex-m33.cmake",

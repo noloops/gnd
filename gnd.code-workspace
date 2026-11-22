@@ -18,17 +18,23 @@
 		{ "name": "minerva_tests", "path": "projects/minerva_tests" }
 	],
 	"settings": {
-		// ST-Extension: kein STM32Cube-Projekt-Setup-Prompt.
-		"stm32cube-ide-build-cmake.ignoreCubeProjectDiscovery": true,
 		// Jedes Projekt hat eigene CMakePresets.json.
 		"cmake.useCMakePresets": "always",
 		// Aktives Projekt wechselt nicht mit dem geoeffneten Editor.
 		"cmake.autoSelectActiveFolder": false,
-		"stm32cube-ide-clangd.path": "cube",
-		"stm32cube-ide-clangd.arguments": [
-			"starm-clangd",
-			"--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gcc*",
-			"--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-g++*"
+		// Code-Navigation: clangd mit compile_commands.json (siehe .clangd der Projekte). Die System-Header von
+		// arm-none-eabi-gcc (STM32CubeCLT) fragt clangd beim Compiler selbst ab.
+		"clangd.arguments": [
+			"--query-driver=**/arm-none-eabi-gcc*,**/arm-none-eabi-g++*"
+		],
+		"C_Cpp.intelliSenseEngine": "disabled"
+	},
+	"extensions": {
+		"recommendations": [
+			"ms-vscode.cmake-tools",
+			"ms-vscode.cpptools",        // nur fuer den MSVC-Debugger (cppvsdbg) der PC-Projekte
+			"llvm-vs-code-extensions.vscode-clangd",
+			"marus25.cortex-debug"
 		]
 	}
 }

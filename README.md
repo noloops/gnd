@@ -69,7 +69,7 @@ Targets:
 
 ## Build (Nucleo-H533RE)
 
-Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT (Umgebungsvariable `STM32CLT_PATH`). Das CMake-Projekt der Firmware liegt in [projects/example1/h533](projects/example1/h533):
+Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (Empfehlungen in `gnd.code-workspace`), keine ST-Extension. Das CMake-Projekt der Firmware liegt in [projects/example1/h533](projects/example1/h533):
 
 ```
 cd projects/example1/h533

@@ -293,7 +293,7 @@ Vom Herstellercode bleibt nur CMSIS: Startup, `SystemInit`, `IRQn_Type` und der 
 | PC: Unit-Tests | in `projects/example1/tests`: `cmake --preset Debug`, `cmake --build --preset Debug`, `ctest --preset Debug` |
 | Nucleo-H533RE | `cmake --preset nucleo-debug` (oder `nucleo-release`), `cmake --build --preset nucleo-debug`; Ergebnis: `build/nucleo-debug/projects/example1/example1_nucleo.elf` und `.hex` |
 
-Für die Nucleo-Presets wird `arm-none-eabi-gcc` im `PATH` oder in der STM32CubeCLT gesucht (Umgebungsvariable `STM32CLT_PATH`). Das MSVC-Preset braucht eine Visual-Studio-Entwicklerumgebung.
+Für die Nucleo-Presets wird `arm-none-eabi-gcc` ausschliesslich in der STM32CubeCLT gesucht (Umgebungsvariable `STM32CLT_PATH`, Version im Toolchain-File geprüft). Das MSVC-Preset braucht eine Visual-Studio-Entwicklerumgebung.
 
 Grösse: Release 5,9 KB Flash, 2,5 KB RAM (inkl. Stack und Heap laut Linker-Skript); Debug 11 KB Flash.
 
