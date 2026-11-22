@@ -4,7 +4,7 @@
     {
       "name": "host-base",
       "hidden": true,
-      "description": "PC build with Ninja; the compiler is chosen by host-toolchain.cmake (Linux: Clang, Windows: MSVC)",
+      "description": "PC build with Clang and Ninja in the devcontainer (host-toolchain.cmake)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "toolchainFile": "${fileDir}/../host-toolchain.cmake",
@@ -15,10 +15,7 @@
     {
       "name": "Debug",
       "displayName": "Debug",
-      "description": "Linux: Clang. Windows: MSVC, CMake Tools loads its environment (command line: Developer PowerShell).",
       "inherits": "host-base",
-      "architecture": { "value": "x64", "strategy": "external" },
-      "toolset": { "value": "host=x64", "strategy": "external" },
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
@@ -26,7 +23,6 @@
       "displayName": "Sanitize (ASan + UBSan)",
       "description": "Clang with AddressSanitizer and UndefinedBehaviorSanitizer; the first finding ends the program",
       "inherits": "host-base",
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer",
@@ -38,7 +34,6 @@
       "displayName": "Coverage (llvm-cov)",
       "description": "Clang source-based coverage: the tests write build/Coverage/profraw/, target coverage the report (cmake/Coverage.cmake)",
       "inherits": "host-base",
-      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "GND_COVERAGE": "ON",

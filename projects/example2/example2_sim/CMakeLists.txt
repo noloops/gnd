@@ -1,4 +1,4 @@
-# Console simulation of example2 (Windows console or POSIX terminal) with the PSAL from targets/sim/psal.
+# Console simulation of example2 (terminal of the devcontainer) with the PSAL from targets/sim/psal.
 
 cmake_minimum_required(VERSION 3.28)
 project(example2_sim LANGUAGES CXX)

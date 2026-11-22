@@ -47,10 +47,10 @@ projects/example1/
     src/app/messages/           # Messages der Applikation
     src/app/kojin/              # generiert, namespace kojin: MsgDispatch (handleRawMsg() pro Modul), Structs und Dispatch-Klassen der Gruppen, KojinAsserts, GndVersion
     targets/h533/psal/           # PSAL Nucleo-H533RE: main, getTick, Assert-Hook, Fassaden -> minerva-h533, init_stubs.c
-    targets/sim/psal/            # PSAL Konsolen-Simulation (Windows/POSIX): main, Echtzeit-Tick, Tastatur (Keyboard), Fassaden ohne Hardware
+    targets/sim/psal/            # PSAL Konsolen-Simulation (Terminal): main, Echtzeit-Tick, Tastatur (Keyboard), Fassaden ohne Hardware
     cmake/                      # Example1Sources.cmake: plattformunabhaengige Quellen, von allen Builds eingebunden
     example1_h533/              # CMake-Projekt der Firmware Nucleo-H533RE (arm-none-eabi), Linker-Skript
-    example1_sim/               # CMake-Projekt der Simulation (MSVC)
+    example1_sim/               # CMake-Projekt der Simulation (Clang)
     example1_tests/             # CMake-Projekt und Unit-Tests der Module und PSAL-Hilfsklassen (PC)
     kojin.def.txt               # Eingabe für kojin, bindet die <Modul>.def.txt ein ($Include)
 ```
@@ -232,7 +232,7 @@ namespace minerva {
 **Module und Services:** Module erhalten Services per Referenz im Konstruktor. Services, die im PSAL leben (z.B. eine Mittelung von Sensorwerten im Interrupt), stehen über eine statische Fassade mit `friend`-Zugriff zur Verfügung.
 
 **Simulation (`targets/sim/psal`, Projekt `sim/`):**
-- Konsolenprogramm für Windows. Der Tick läuft in Echtzeit (1 Tick = 1 ms Wanduhrzeit).
+- Konsolenprogramm für das Terminal des Devcontainers. Der Tick läuft in Echtzeit (1 Tick = 1 ms Wanduhrzeit); hält der Debugger das Programm an, bleibt die simulierte Zeit stehen (wie auf dem Board).
 - Interrupts werden durch direkte Aufrufe in der Simulation ersetzt: Tasten werden zu Treiber-Messages, der 1-ms-Tick stösst den High-Prio-Kontext an. Der High-Prio-Kontext läuft wie PendSV sofort, sobald er angestossen wird, auch mitten in einem Low-Prio-Handler (ausser unter `HighPrioLock`, siehe 4.5).
 - Damit laufen Applikation und Module unverändert auf dem PC.
 - Bedienung (ohne Echo, ohne Enter):
@@ -288,11 +288,11 @@ Vom Herstellercode bleibt nur CMSIS: Startup, `SystemInit`, `IRQn_Type` und der 
 
 | Ziel | Befehle |
 |---|---|
-| PC: Simulation | in `projects/example1/example1_sim`: `cmake --preset Debug`, `cmake --build --preset Debug`; Ergebnis: `build/Debug/example1_sim.exe` |
+| PC: Simulation | in `projects/example1/example1_sim`: `cmake --preset Debug`, `cmake --build --preset Debug`; Ergebnis: `build/Debug/example1_sim` |
 | PC: Unit-Tests | in `projects/example1/example1_tests`: `cmake --preset Debug`, `cmake --build --preset Debug`, `ctest --preset Debug` |
 | Nucleo-H533RE | in `projects/example1/example1_h533`: `cmake --preset Debug` (oder `Release`), `cmake --build --preset Debug`; Ergebnis: `build/Debug/example1_h533.elf` und `.hex` |
 
-Für die Nucleo-Presets wird `arm-none-eabi-gcc` ausschliesslich in der STM32CubeCLT gesucht (Umgebungsvariable `STM32CLT_PATH`, Version im Toolchain-File geprüft). Das MSVC-Preset braucht eine Visual-Studio-Entwicklerumgebung.
+Für die Nucleo-Presets wird `arm-none-eabi-gcc` ausschliesslich in der STM32CubeCLT gesucht (Umgebungsvariable `STM32CLT_PATH`, Version im Toolchain-File geprüft). Alle Builds laufen im Devcontainer (README.md).
 
 Grösse: Release 5,9 KB Flash, 2,5 KB RAM (inkl. Stack und Heap laut Linker-Skript); Debug 11 KB Flash.
 

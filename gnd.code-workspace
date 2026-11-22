@@ -4,10 +4,8 @@
 	// for lib/, cmake/, docs/.
 	//
 	// CMake tab: select folder -> preset -> build. Run & Debug always starts the active CMake project (see "launch").
-	// - PC projects (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): cmake/presets/host.json,
-	//   devcontainer: Clang (Debug, Sanitize, Coverage), Windows: MSVC (Debug);
-	//   Debugging: devcontainer "PC (Linux): active CMake project" (also the simulations), Windows "PC: active CMake
-	//   project" (simulations: "..., own console (sim)").
+	// - PC projects (pc_basic, exampleN_sim, exampleN_tests, gnd_tests, minerva_tests): Clang, presets Debug, Sanitize,
+	//   Coverage (cmake/presets/host.json); debugging with "PC: active CMake project", also the simulations.
 	// - exampleN_h533: arm-none-eabi (Nucleo-H533RE), flash and debug with "H533: active CMake project".
 	"folders": [
 		{ "name": "gnd",            "path": "." },
@@ -41,7 +39,7 @@
 	"extensions": {
 		"recommendations": [
 			"ms-vscode.cmake-tools",
-			"ms-vscode.cpptools",        // only for the MSVC debugger (cppvsdbg) of the PC projects
+			"ms-vscode.cpptools",        // only for the debugger of the PC projects (cppdbg with gdb)
 			"llvm-vs-code-extensions.vscode-clangd",
 			"marus25.cortex-debug"
 		]
@@ -66,16 +64,15 @@
 				"serverArgs": ["-m", "1"],
 				"runToEntryPoint": "main",
 				"armToolchainPath": "${env:STM32CLT_PATH}/GNU-tools-for-STM32/bin",
-				// Devcontainer: the board must be attached to WSL (usbipd attach, README.md "Devcontainer").
-				"linux": { "serverpath": "${env:STM32CLT_PATH}/STLink-gdb-server/bin/ST-LINK_gdbserver" },
-				"windows": { "serverpath": "${env:STM32CLT_PATH}/STLink-gdb-server/bin/ST-LINK_gdbserver.exe" },
+				// The board must be attached to WSL (usbipd attach, README.md "Nucleo-Board im Devcontainer").
+				"serverpath": "${env:STM32CLT_PATH}/STLink-gdb-server/bin/ST-LINK_gdbserver",
 				"stm32cubeprogrammer": "${env:STM32CLT_PATH}/STM32CubeProgrammer/bin",
 				"svdFile": "${env:STM32CLT_PATH}/STMicroelectronics_CMSIS_SVD/STM32H533.svd"
 			},
 			{
-				// Devcontainer: tests, pc_basic and simulations with gdb, in the integrated terminal (the simulations
-				// read the keyboard there, F1 .. F4 included: .devcontainer/devcontainer.json).
-				"name": "PC (Linux): active CMake project",
+				// Tests, pc_basic and simulations with gdb, in the integrated terminal (the simulations read the keyboard
+				// there, F1 .. F4 included: .devcontainer/devcontainer.json).
+				"name": "PC: active CMake project",
 				"type": "cppdbg",
 				"request": "launch",
 				"program": "${command:cmake.launchTargetPath}",
@@ -84,8 +81,9 @@
 				"stopAtEntry": true, // halt at main, as "H533: active CMake project" does
 				"MIMode": "gdb",
 				"miDebuggerPath": "/usr/bin/gdb",
-				// Breakpoints with their full path: without it the C++ extension sets them by file name and line only,
-				// and a breakpoint in example1/.../main.cpp also halts in example2/.../main.cpp.
+				// Breakpoints with their full path (the working copy is /workspaces/gnd in the container): without it the
+				// C++ extension sets them by file name and line only, and a breakpoint in example1/.../main.cpp also
+				// halts in example2/.../main.cpp.
 				"sourceFileMap": {
 					"/workspaces/gnd": { "editorPath": "/workspaces/gnd", "useForBreakpoints": true }
 				},
@@ -93,28 +91,6 @@
 				"setupCommands": [
 					{ "description": "Pretty printing of the standard library", "text": "-enable-pretty-printing", "ignoreFailures": true }
 				]
-			},
-			{
-				// Windows (until the devcontainer is the only toolchain).
-				// Tests, pc_basic: output in the integrated terminal, stays visible after the end.
-				"name": "PC: active CMake project",
-				"type": "cppvsdbg",
-				"request": "launch",
-				"program": "${command:cmake.launchTargetPath}",
-				"cwd": "${command:cmake.activeFolderPath}",
-				"preLaunchTask": "CMake: build",
-				"console": "integratedTerminal"
-			},
-			{
-				// Simulations: own console window, the keyboard is read directly from the console without echo
-				// (_getch), which does not work in the integrated terminal.
-				"name": "PC: active CMake project, own console (sim)",
-				"type": "cppvsdbg",
-				"request": "launch",
-				"program": "${command:cmake.launchTargetPath}",
-				"cwd": "${command:cmake.activeFolderPath}",
-				"preLaunchTask": "CMake: build",
-				"console": "externalTerminal"
 			}
 		]
 	},
@@ -126,7 +102,7 @@
 				"label": "CMake: build",
 				"type": "cmake",
 				"command": "build",
-				"problemMatcher": ["$gcc", "$msCompile"],
+				"problemMatcher": ["$gcc"],
 				"group": { "kind": "build", "isDefault": true }
 			},
 			// Generators and tools (Terminal > Run Task). Each one is a plain Python CLI, started in the folder gnd;
@@ -203,7 +179,7 @@
 				"problemMatcher": []
 			},
 			{
-				// Serial console of the Nucleo board (USART2 over the ST-LINK, 115200 baud), in the devcontainer.
+				// Serial console of the Nucleo board (USART2 over the ST-LINK, 115200 baud).
 				// Enter sends CR, as the firmware expects. Quit: Ctrl+A, then Ctrl+X (or close the terminal).
 				"label": "serial: Nucleo console",
 				"type": "process",

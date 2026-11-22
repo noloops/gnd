@@ -9,7 +9,7 @@ set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 set(ARM_TOOLCHAIN_VERSION 14.3.1) # GNU Tools for STM32 from the STM32CubeCLT 1.23.0
 
 if(NOT DEFINED ENV{STM32CLT_PATH})
-	message(FATAL_ERROR "STM32CLT_PATH is not set: install the STM32CubeCLT (sets the variable) and restart VS Code or the shell.")
+	message(FATAL_ERROR "STM32CLT_PATH is not set: build in the devcontainer (.devcontainer/Dockerfile sets it).")
 endif()
 file(TO_CMAKE_PATH "$ENV{STM32CLT_PATH}" STM32CLT_PATH)
 set(ARM_TOOLCHAIN_BIN "${STM32CLT_PATH}/GNU-tools-for-STM32/bin")

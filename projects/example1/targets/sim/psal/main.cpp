@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
 // SPDX-License-Identifier: BSL-1.0
 
-// Console simulation of example1 (Windows console or POSIX terminal): same application as on the Nucleo board, with hardware and
-// interrupts simulated in real time (1 tick = 1 ms).
+// Console simulation of example1 (terminal of the devcontainer): same application as on the Nucleo board, with
+// hardware and interrupts simulated in real time (1 tick = 1 ms).
 //
 // Keys (no echo): F1 = button click, F2 = glitch (too short, must be filtered by the debouncing),
 // Esc = quit, any other key = serial input followed by CR, just as a terminal sends it.
@@ -115,8 +115,8 @@ int main() {
 	application.start();
 
 	constexpr std::chrono::milliseconds kTickPeriod {1};
-	// A larger gap: the program was halted (debugger). Twice the measured oversleeping of a sleep of 1 ms (at most
-	// about 2.3 ms with MSVC on Windows 11).
+	// A larger gap: the program was halted (debugger). More than three times the measured duration of a sleep of
+	// 1 ms (at most about 1.5 ms in the devcontainer).
 	constexpr std::chrono::milliseconds kMaxCatchUp {5};
 	Clock::time_point lastTick {Clock::now()}; // real time of the last simulated tick interrupt
 	Tick now {0U};

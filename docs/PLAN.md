@@ -17,11 +17,11 @@ Geplant für später: ein einfacherer Buffer nur für Enums ohne Payload. Er tei
 | Thema | Entscheidung |
 |---|---|
 | Regelwerk | MISRA C++:2023 (schliesst AUTOSAR C++14 ein), Sprachstandard C++17. Abweichungen werden nach *MISRA Compliance:2020* dokumentiert. |
-| Statische Analyse | Axivion als Referenz; lokal zusätzlich MSVC `/W4 /WX /permissive-` und clang-tidy |
+| Statische Analyse | Axivion als Referenz; lokal zusätzlich die Warnungen von Clang und GCC mit `-Werror` (`cmake/Warnings.cmake`), Sanitizer (ASan, UBSan) und clang-tidy |
 | Namespace | `gnd` (gnd = Erdung, das Fundament). |
 | Plattform | Vorerst nur PC (Unit-Tests und Examples). Plattformspezifisches (z.B. IRQ-Sperre) bleibt in der Applikation. Später evtl. ein Nucleo-Example. |
 | Build / Test | CMake (≥ 3.28) + Ninja, GoogleTest per `FetchContent`; Asserts werden mit Death-Tests geprüft |
-| Compiler (PC) | MSVC 17.14 (installiert). Wechsel später möglich, deshalb keine MSVC-spezifischen Konstrukte im Framework. |
+| Compiler (PC) | Clang 22 im Devcontainer (bis 2026-11 MSVC 17.14). Keine compilerspezifischen Konstrukte im Framework: Anwender dürfen andere Compiler verwenden, auch MSVC. |
 | Fehler-IDs | Strikt getrennt: `config::ErrorId` (Laufzeitfehler im `Status`, zentral für die Applikation) und AssertIds (Programmierfehler, pro Modul mit eigenem Scope und eigenen `<modul>_assert`-Funktionen, z.B. `app_assert`). gnd hat `gnd::GndAssertId` und die Scopes `GndScope`, `GndStatusScope`, `GndDispatcherScope`. |
 | Status | Übergabe als `Status&`; Kaskaden-Pattern mit Early-Return (siehe 4.2). Ein zweiter Fehler wird ignoriert, der erste bleibt erhalten. Prüfpflicht per Destruktor-Assert, Copy und Move sind verboten. |
 | Buffer-Rückgabe | Gemeinsames Enum `BufferState` für alle Buffer: `Ok`, `Warning` (fix ab 50 % Füllstand), `Full` |
@@ -102,7 +102,7 @@ Das Repo enthält ein Grundgerüst (`lib/gnd/*`, `src/config/*`). **Keine der Da
 
 ```
 CMakeLists.txt
-CMakePresets.json             # msvc-debug, msvc-release (später: gcc, arm-none-eabi)
+CMakePresets.json             # je Projekt: cmake/presets/host.json (Clang) bzw. nucleo.json (arm-none-eabi)
 cmake/Warnings.cmake
 .clang-format  .clang-tidy  .editorconfig  .gitattributes
 extern/gnd/src/gnd/
@@ -249,7 +249,7 @@ namespace gnd {
 
 - **Opakes Enum:** Werte werden per Listen-Initialisierung vergeben (`TypeId {12U}`, ohne Cast). Vergleiche und Case-Labels brauchen keine Hilfsmittel: `switch (element.typeId) { case TypeIdOf<T>::kValue: … }`. Als Enum passt die `TypeId` direkt in den 2×16-Bit-Assert (`gnd_dispatcher_assert`).
 - **MISRA:** Meines Wissens ist das unter MISRA C++:2023 zulässig (Scoped Enum mit explizitem Basistyp, Listen-Initialisierung ohne Cast). Die AUTOSAR-Regel A7-2-1 (nur Enumerator-Werte) würde anschlagen; das ist relevant, falls Axivion noch AUTOSAR-Regeln prüft.
-- **MSVC-Warnung C4063** („case ist kein gültiger Wert der Enumeration“) schlägt bei jedem `switch` über ein opakes Enum an und ist in `cmake/Warnings.cmake` abgeschaltet. GCC und Clang warnen hier nicht.
+- **MSVC-Warnung C4063** („case ist kein gültiger Wert der Enumeration“) schlägt bei jedem `switch` über ein opakes Enum an; wer gnd mit MSVC baut, schaltet sie ab (`/wd4063`, so bis 2026-11 in `cmake/Warnings.cmake`). GCC und Clang warnen hier nicht.
 - **Die Eindeutigkeit wird nicht automatisch geprüft.** Eine Typliste würde nur helfen, wenn man daran denkt, jeden Typ auch dort aufzuführen. Stattdessen gilt, streng zu reviewen: alle Typen an genau einem Ort registrieren, IDs aufsteigend vergeben.
 - **Die Id 0 ist reserviert** (`TypeId {}` = keine Id, z.B. in einer leeren `RawMsg`). `makeRawMsg()` und `dispatch<T>()` weisen einen mit 0 registrierten Typ per `static_assert` ab.
 - `TypeId` ist nicht auf PODs beschränkt. Die POD-Prüfung (`std::is_trivially_copyable_v` und `std::is_standard_layout_v`) steht dort, wo sie nötig ist: in `makeRawMsg()` und `dispatch<T>()`.
@@ -501,7 +501,7 @@ Im Code verweist ein Kommentar an der Stelle auf `DEV-001`, plus die passende Ax
 
 ## 5. Umsetzungsphasen
 
-Jede Phase endet mit grünen Tests, warnungsfreiem Build (`/W4 /WX`) und sauberem clang-tidy-Lauf.
+Jede Phase endet mit grünen Tests, warnungsfreiem Build (`-Werror`; bis 2026-11 MSVC `/W4 /WX`) und sauberem clang-tidy-Lauf.
 
 | # | Phase | Inhalt | Abnahme |
 |---|---|---|---|

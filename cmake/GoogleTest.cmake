@@ -1,11 +1,9 @@
-# GoogleTest fuer die Unit-Test-Projekte (projects/*/tests/).
-# Einbinden nach gnd (add_subdirectory). GoogleTest braucht Exceptions und RTTI, das Framework verwendet beides nicht:
-# Die Flags haengen deshalb am Target gtest und gelten fuer alles, was gegen GoogleTest linkt.
+# GoogleTest for the unit test projects (projects/*_tests/). Include after gnd (add_subdirectory). GoogleTest needs
+# exceptions and RTTI: the PC builds keep both, only the firmware switches them off (gnd_disable_exceptions).
 
 include_guard(GLOBAL)
 include(FetchContent)
 
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 set(BUILD_GMOCK ON CACHE BOOL "" FORCE) # GTest::gmock for PSAL mocks (docs/psal-mocking.md)
 
@@ -17,10 +15,6 @@ FetchContent_Declare(
 	SYSTEM
 )
 FetchContent_MakeAvailable(googletest)
-
-if(MSVC)
-	target_compile_options(gtest PUBLIC /EHsc /GR)
-endif()
 
 include(GoogleTest)
 # CTest instead of only enable_testing(): writes DartConfiguration.tcl, which ctest -T test (CMake Tools) looks for.

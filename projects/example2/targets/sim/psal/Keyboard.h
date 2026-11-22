@@ -9,7 +9,7 @@
 
 namespace psal::sim {
 
-	/// One key press, decoded the same way on Windows (console) and POSIX (terminal).
+	/// One key press, decoded from what the terminal sends.
 	struct Key final {
 		enum class Type : std::uint8_t {
 			Character, ///< character as a terminal sends it: Enter = '\r', Backspace = '\b' or DEL (0x7F)
@@ -24,9 +24,8 @@ namespace psal::sim {
 	};
 
 	/// The keyboard of the console, read without waiting and without echo. There must be at most one object; while
-	/// it exists, the console is in this mode. POSIX: the terminal is switched to raw input (no line buffering, no
-	/// echo, CR is not translated); the destructor restores it, also Ctrl+C does. If the input is not a terminal,
-	/// no keys are delivered.
+	/// it exists, the terminal is switched to raw input (no line buffering, no echo, CR is not translated); the
+	/// destructor restores it, also Ctrl+C does. If the input is not a terminal, no keys are delivered.
 	class Keyboard final {
 	public:
 		Keyboard() noexcept;
@@ -40,7 +39,7 @@ namespace psal::sim {
 		std::optional<Key> read() const noexcept;
 
 	private:
-		bool m_active; ///< keys are read (POSIX: the input is a terminal in raw mode)
+		bool m_active; ///< keys are read: the input is a terminal in raw mode
 	};
 } // namespace psal::sim
 

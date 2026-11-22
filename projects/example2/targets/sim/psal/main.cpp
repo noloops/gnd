@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
 // SPDX-License-Identifier: BSL-1.0
 
-// Console simulation of example2 (Windows console or POSIX terminal): same application as on the Nucleo board, with hardware and
-// interrupts simulated in real time (1 tick = 1 ms). The sensors are simulated behind psal::I2c1.
+// Console simulation of example2 (terminal of the devcontainer): same application as on the Nucleo board, with
+// hardware and interrupts simulated in real time (1 tick = 1 ms). The sensors are simulated behind psal::I2c1.
 //
 // Keys (no echo, the console echoes): characters and Enter go to the serial input as a terminal sends them,
 // F1 / F2 / F3 / F4 = disconnect / connect the simulated STTS22H / LPS22DF / SHT40 / LSM6DSV16X, Esc = quit.
@@ -100,8 +100,8 @@ int main() {
 	application.start();
 
 	constexpr std::chrono::milliseconds kTickPeriod {1};
-	// A larger gap: the program was halted (debugger). Twice the measured oversleeping of a sleep of 1 ms (at most
-	// about 2.3 ms with MSVC on Windows 11).
+	// A larger gap: the program was halted (debugger). More than three times the measured duration of a sleep of
+	// 1 ms (at most about 1.5 ms in the devcontainer).
 	constexpr std::chrono::milliseconds kMaxCatchUp {5};
 	Clock::time_point lastTick {Clock::now()}; // real time of the last simulated tick interrupt
 	psal::sim::Keyboard const keyboard {};

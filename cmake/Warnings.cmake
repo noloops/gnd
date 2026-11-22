@@ -1,21 +1,11 @@
-# Strict warnings for all project targets (framework, tests, projects): MSVC on Windows, GCC for the firmware and
-# Clang on Linux (devcontainer) share the second set. Flags apply to C++ sources only; vendor C and assembly files
-# are unaffected.
+# Strict warnings for all project targets (framework, tests, projects): the same for GCC (firmware) and Clang (PC).
+# Flags apply to C++ sources only; vendor C and assembly files are unaffected.
 function(gnd_set_warnings target)
-	if(MSVC)
-		set(flags
-			/W4 /WX /permissive- /Zc:__cplusplus /utf-8
-			/external:anglebrackets /external:W0
-			# C4063: "case is not a valid value for the enum type" - fires for every switch on
-			# opaque enums (gnd::TypeId). GCC and Clang do not warn here.
-			/wd4063)
-	else()
-		set(flags
-			-Wall -Wextra -Wpedantic -Werror
-			-Wconversion -Wsign-conversion -Wshadow
-			-Wold-style-cast -Wcast-align -Wnon-virtual-dtor
-			-Woverloaded-virtual -Wnull-dereference -Wdouble-promotion)
-	endif()
+	set(flags
+		-Wall -Wextra -Wpedantic -Werror
+		-Wconversion -Wsign-conversion -Wshadow
+		-Wold-style-cast -Wcast-align -Wnon-virtual-dtor
+		-Woverloaded-virtual -Wnull-dereference -Wdouble-promotion)
 	target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${flags}>")
 endfunction()
 

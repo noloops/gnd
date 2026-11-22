@@ -50,7 +50,7 @@ Das vollständige Beispiel steht in [projects/pc_basic](projects/pc_basic).
 
 ## Devcontainer
 
-Die Toolchain läuft in einem Container (WSL 2 + Docker Engine): Ubuntu 26.04 LTS mit der STM32CubeCLT 1.23.0 (Firmware), Clang 22 (alles, was auf dem PC läuft) und Python mit den Paketen der Tools. Auf Windows braucht es nur VS Code, WSL und Docker. Beschrieben in [.devcontainer/Dockerfile](.devcontainer/Dockerfile).
+Die Toolchain läuft in einem Container (WSL 2 + Docker Engine): Ubuntu 26.04 LTS mit der STM32CubeCLT 1.23.0 (Firmware), Clang 22 (alles, was auf dem PC läuft) und Python mit den Paketen der Tools. Auf Windows braucht es nur VS Code, WSL, Docker und für das Board usbipd-win; Compiler, CMake oder Python werden dort nicht gebraucht. Beschrieben in [.devcontainer/Dockerfile](.devcontainer/Dockerfile).
 
 Einmalig:
 
@@ -84,7 +84,7 @@ Dann im Container: Debuggen mit *H533: active CMake project*, serielle Konsole m
 
 ## Build (PC)
 
-Die PC-Projekte (`gnd_tests`, `minerva_tests`, `pc_basic`, `exampleN_sim`, `exampleN_tests`) haben die Presets aus [cmake/presets/host.json](cmake/presets/host.json); den Compiler wählt [cmake/host-toolchain.cmake](cmake/host-toolchain.cmake): Clang 22 im Devcontainer, MSVC unter Windows (bis zur Umstellung; dort in einer *Developer PowerShell for VS 2022*).
+Die PC-Projekte (`gnd_tests`, `minerva_tests`, `pc_basic`, `exampleN_sim`, `exampleN_tests`) haben die Presets aus [cmake/presets/host.json](cmake/presets/host.json); Compiler ist Clang 22 des Devcontainers ([cmake/host-toolchain.cmake](cmake/host-toolchain.cmake), Version geprüft). Debuggen mit *PC: active CMake project* (gdb, im integrierten Terminal; die Simulationen erhalten dort auch F1 .. F4).
 
 ```
 cd projects/gnd_tests
@@ -93,7 +93,7 @@ cmake --build --preset Debug
 ctest --preset Debug
 ```
 
-Nur im Devcontainer zusätzlich:
+Weitere Presets:
 
 - `Sanitize`: AddressSanitizer und UndefinedBehaviorSanitizer; der erste Befund beendet das Programm.
 - `Coverage`: Source-based Coverage von Clang ([cmake/Coverage.cmake](cmake/Coverage.cmake)). In VS Code: Testing > *Run Tests with Coverage*; die Abdeckung erscheint im Editor und in der Ansicht *Test Coverage*. Auf der Kommandozeile:
@@ -115,7 +115,7 @@ Projekte:
 
 ## Build (Nucleo-H533RE)
 
-Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (Umgebungsvariable `STM32CLT_PATH`, im Devcontainer gesetzt); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (Empfehlungen in `gnd.code-workspace`), keine ST-Extension. Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
+Das realistische Beispiel [projects/example1](projects/example1) läuft auch auf dem Nucleo-H533RE (LED, Taster, serielle Konsole über USB). Benötigt wird die STM32CubeCLT 1.23.0 (im Devcontainer installiert, Umgebungsvariable `STM32CLT_PATH`); sie liefert Compiler, CMake, Ninja, ST-LINK_gdbserver und SVD-Datei. In VS Code: CMake Tools, Cortex-Debug und clangd (installiert der Devcontainer), keine ST-Extension. Flashen und Debuggen: [Nucleo-Board im Devcontainer](#nucleo-board-im-devcontainer). Das CMake-Projekt der Firmware liegt in [projects/example1/example1_h533](projects/example1/example1_h533):
 
 ```
 cd projects/example1/example1_h533
@@ -128,7 +128,7 @@ Ergebnis: `example1_h533.elf` und `.hex`. Bausteine: Treiber in [extern/minerva-
 ## Statische Analyse
 
 - **Axivion** ist die Referenz für MISRA C++:2023.
-- Lokal: die Warnungen aus [cmake/Warnings.cmake](cmake/Warnings.cmake) (`-Werror` bzw. MSVC `/WX`), `clang-tidy` (Konfiguration in [.clang-tidy](.clang-tidy)), `clang-format` ([.clang-format](.clang-format)).
+- Lokal: die Warnungen aus [cmake/Warnings.cmake](cmake/Warnings.cmake) (`-Werror`, GCC und Clang), `clang-tidy` (Konfiguration in [.clang-tidy](.clang-tidy)), `clang-format` ([.clang-format](.clang-format)).
 
   ```
   clang-tidy -p build/Debug --extra-arg=-Wno-unused-command-line-argument <dateien>

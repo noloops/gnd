@@ -1,24 +1,19 @@
 // Copyright (c) 2026 Jan Hofmann (https://github.com/noloops)
 // SPDX-License-Identifier: BSL-1.0
 
-// Keyboard of the console simulation. Windows: console functions of the C runtime (conio), function keys as two
-// codes. POSIX: terminal in raw mode (termios), function keys as escape sequences of the terminal.
+// Keyboard of the console simulation: terminal in raw mode (termios), function keys as escape sequences of the
+// terminal (xterm, VT220, Linux console).
 
 #include "psal/Keyboard.h"
 
 #include <array>
-#include <cstddef>
-
-#ifdef _WIN32
-#include <conio.h>
-#else
 #include <csignal>
+#include <cstddef>
 #include <cstdio>
 
 #include <poll.h>
 #include <termios.h>
 #include <unistd.h>
-#endif
 
 namespace {
 	using psal::sim::Key;
@@ -36,31 +31,6 @@ namespace {
 		return Key {Key::Type::Function, '\0', static_cast<std::uint8_t>(number)};
 	}
 
-#ifdef _WIN32
-	/// key: first code of _getch(); function and arrow keys deliver a second code.
-	Key decode(int const key) noexcept {
-		constexpr int kFunctionKeyPrefix {0};    // first code of F1 .. F10
-		constexpr int kExtendedKeyPrefix {0xE0}; // first code of F11, F12, arrow keys etc.
-		if ((key == kFunctionKeyPrefix) || (key == kExtendedKeyPrefix)) {
-			int const code {_getch()};
-			constexpr int kF1 {59};   // second codes
-			constexpr int kF10 {68};
-			constexpr int kF11 {133};
-			constexpr int kF12 {134};
-			if ((key == kFunctionKeyPrefix) && (code >= kF1) && (code <= kF10)) {
-				return functionKey((code - kF1) + 1);
-			}
-			if ((key == kExtendedKeyPrefix) && ((code == kF11) || (code == kF12))) {
-				return functionKey((code - kF11) + 11);
-			}
-			return kOtherKey;
-		}
-		if (key == kEscape) {
-			return kEscapeKey;
-		}
-		return characterKey(static_cast<char>(key));
-	}
-#else
 	// Time that the rest of an escape sequence may take after Esc; an Esc without anything after it is the key Esc.
 	constexpr int kSequenceTimeoutMs {20};
 
@@ -155,23 +125,10 @@ namespace {
 		}
 		return kOtherKey; // Alt + key
 	}
-#endif
 } // namespace
 
 namespace psal::sim {
 
-#ifdef _WIN32
-	Keyboard::Keyboard() noexcept : m_active {true} {}
-
-	Keyboard::~Keyboard() noexcept = default;
-
-	std::optional<Key> Keyboard::read() const noexcept {
-		if (!m_active || (_kbhit() == 0)) {
-			return std::nullopt;
-		}
-		return decode(_getch());
-	}
-#else
 	Keyboard::Keyboard() noexcept : m_active {false} {
 		if ((isatty(STDIN_FILENO) == 0) || (tcgetattr(STDIN_FILENO, &g_original) != 0)) {
 			static_cast<void>(std::fputs("keyboard: the input is not a terminal, keys are not read\n", stderr));
@@ -210,5 +167,4 @@ namespace psal::sim {
 		}
 		return characterKey(static_cast<char>(*byte));
 	}
-#endif
 } // namespace psal::sim
