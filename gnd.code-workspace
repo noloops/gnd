@@ -84,6 +84,11 @@
 				"stopAtEntry": true, // halt at main, as "H533: active CMake project" does
 				"MIMode": "gdb",
 				"miDebuggerPath": "/usr/bin/gdb",
+				// Breakpoints with their full path: without it the C++ extension sets them by file name and line only,
+				// and a breakpoint in example1/.../main.cpp also halts in example2/.../main.cpp.
+				"sourceFileMap": {
+					"/workspaces/gnd": { "editorPath": "/workspaces/gnd", "useForBreakpoints": true }
+				},
 				"externalConsole": false,
 				"setupCommands": [
 					{ "description": "Pretty printing of the standard library", "text": "-enable-pretty-printing", "ignoreFailures": true }
