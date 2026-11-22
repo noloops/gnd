@@ -170,15 +170,6 @@
 				"problemMatcher": []
 			},
 			{
-				// Drop a project folder (with msgflow.txt and kojin.def.txt) into the window.
-				"label": "msgflow: viewer",
-				"type": "process",
-				"command": "python",
-				"args": ["tools/msgflow/viewer.py"],
-				"options": { "cwd": "${workspaceFolder:gnd}" },
-				"problemMatcher": []
-			},
-			{
 				// Serial console of the Nucleo board (USART2 over the ST-LINK, 115200 baud).
 				// Enter sends CR, as the firmware expects. Quit: Ctrl+A, then Ctrl+X (or close the terminal).
 				"label": "serial: Nucleo console",

@@ -7,3 +7,6 @@ CMakeUserPresets.json
 
 # Installer of the STM32CubeCLT for the devcontainer (ST account needed, see README.md)
 .devcontainer/downloads/
+
+# Python byte code
+__pycache__/

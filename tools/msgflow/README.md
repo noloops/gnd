@@ -1,6 +1,6 @@
 # msgflow
 
-msgflow analyzes the source code of a firmware project for call sites of the static method template `minerva::Dispatcher::sendMsg`, including the message-type and the receiver enum (which are known at compile time). Run the VS Code task `msgflow: <project>` (or `python tools/msgflow/msgflow.py projects/<project>` in the folder gnd) to analyze a project, the result is written to `projects/<project>/msgflow.txt`. You can visualize the analysis using the task `msgflow: viewer` (`python tools/msgflow/viewer.py`) by dragging the project folder into its window.
+msgflow analyzes the source code of a firmware project for call sites of the static method template `minerva::Dispatcher::sendMsg`, including the message-type and the receiver enum (which are known at compile time). Run the VS Code task `msgflow: <project>` (or `python tools/msgflow/msgflow.py projects/<project>` in the folder gnd) to analyze a project, the result is written to `projects/<project>/msgflow.txt`. You can visualize the analysis with the [msgflow viewer](../msgflow_viewer/README.md) on Windows by dragging the project folder into its window.
 
 ## Technologies and how they work together
 
@@ -47,6 +47,4 @@ A **Python library** (also called a package) is code that others have written fo
 
 ## What has to be installed
 
-- **Python 3** from [python.org](https://www.python.org/downloads/), with `python` in the PATH.
-- **STM32CubeCLT**, which contains arm-none-eabi-gcc, CMake and [Ninja](https://ninja-build.org) (the build tool used by CMake), with these in the PATH. It is needed for the firmware build anyway.
-- **The Python libraries** listed in `requirements.txt`, with fixed versions, so everybody uses the same ones. pip installs them once (needs access to PyPI): `python -m pip install -r tools/msgflow/requirements.txt`.
+Nothing: msgflow runs in the devcontainer. Its image (`.devcontainer/Dockerfile`) contains Python 3, the library `libclang` in a fixed version (so everybody uses the same one) and the STM32CubeCLT with arm-none-eabi-gcc, CMake and [Ninja](https://ninja-build.org) (the build tool used by CMake).

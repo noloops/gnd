@@ -1,4 +1,3 @@
 # Build context of .devcontainer/Dockerfile is the repository root: only the files that the Dockerfile uses.
 *
 !.devcontainer/downloads/
-!tools/msgflow/requirements.txt
