@@ -1,18 +1,20 @@
 # gnd
 
-Ein schlankes, platform-unabhängiges C++17-Framework für Bare-Metal-Firmware, ausgerichtet auf MISRA C++:2023. Es braucht keine GUI-Tools und keine Code-Generierung; der optionale Python-Generator kojin (`extern/kojin/`) erzeugt auf Wunsch die TypeId-Registrierung und die Verteilung der Messages an die Module.
+Eine schlanke, plattformunabhängige C++17-Bibliothek mit Bausteinen für Bare-Metal-Firmware, ausgerichtet auf MISRA C++:2023.
 
 | Baustein | Header | Zweck |
 |---|---|---|
 | Asserts | `gnd/GndAsserts.h` | `gnd_assert(condition, GndAssertId)` u.a.; immer aktiv, Hook in der Applikation; jedes Modul hat eigene Asserts mit Präfix und Scope (z.B. `app_assert`) |
 | Status | `gnd/Status.h` | Fehlerbehandlung ohne Exceptions (Kaskaden-Pattern mit Prüfpflicht) |
-| Typ-IDs | `gnd/TypeId.h` | 16-Bit-IDs für POD-Typen, Eindeutigkeitsprüfung zur Compile-Zeit |
+| CriticalSection | `gnd/CriticalSection.h` | Verschachtelbare RAII-Sperre; Konstruktor und Destruktor definiert die Applikation |
+| Version | `gnd/Version.h` | Versionsnummer `kVersion`, vom direkten Nutzer mit `static_assert` auf Gleichheit geprüft |
+| Typ-IDs | `gnd/TypeId.h` | 16-Bit-IDs für POD-Typen; jeder Typ hat zur Compile-Zeit genau eine ID, kojin vergibt sie eindeutig |
 | RawMsg | `gnd/RawMsg.h` | Typunabhängige Sicht auf eine Message; `makeRawMsg()` prüft den Message-Typ beim Kompilieren |
 | MessageBuffer | `gnd/buffer/MessageBuffer.h` | Bipartite Buffer für Messages als `RawMsg` (mehrere Producer, ein Consumer) |
 | SignalBuffer | `gnd/buffer/SignalBuffer.h` | Buffer für Signale (Empfänger + SignalId) ohne Payload |
-| IdleGuard | `gnd/buffer/IdleGuard.h` | Busy-Bit jedes Buffers in einer gemeinsamen Maske; `areAllIdle()` entscheidet vor `__WFI()`, ob geschlafen werden darf |
-| Timer | `gnd/timer/TimeoutManager.h`, `Timer.h` | Timeouts ohne Obergrenze für die Anzahl Timer (Timer liegen im Modul), überlaufsicher, ohne Scheduler |
-| Dispatch | `gnd/Dispatch.h` | `RawMsg` an `handler.handleMsg(T const&)`, Timeout an `handler.handleTimeout(TimerId)` übergeben |
+| IdleGuard | `gnd/buffer/IdleGuard.h`, `gnd/buffer/IdleManager.h` | Busy-Bit jedes Buffers in einer gemeinsamen Maske; `areAllIdle()` entscheidet vor `__WFI()`, ob geschlafen werden darf |
+| Timer | `gnd/timer/TimeoutManager.h`, `gnd/timer/Timer.h`, `gnd/timer/Tick.h` | Timeouts ohne Obergrenze für die Anzahl Timer (Timer liegen im Modul), überlaufsicher, ohne Scheduler; Zeitbasis `getTick()` (1 ms) definiert die Applikation |
+| Dispatch | `gnd/Dispatch.h` | `RawMsg` an `handler.handleMsg(T const&)`, Timeout an `handler.handleTimeout(TimerId)`, Signal an `handler.handleSignal(SignalId)` übergeben |
 
 # Einführung
 
@@ -37,6 +39,8 @@ Für Upcalls – also Meldungen eines Treibers an die Applikation – wird das r
 In den Beispielen nutzt nicht nur die Treiberschicht, sondern die gesamte Applikation die Dispatch-Funktionalität von `minerva`. Dieser Ansatz ist einfach und pragmatisch, da ein Routing der eingehenden Messages ohnehin erforderlich ist. Gibt es zudem nur eine einzige zentrale Dispatch-Methode, entfällt das Risiko, dass einzelne Firmware-Teile versehentlich eine falsche Variante aufrufen.
 
 Es stellt sich die Frage, warum `minerva` nicht direkt Teil von `gnd` ist. Der Grund liegt darin, dass die Anforderungen verschiedener Produktfamilien so weit auseinandergehen können, dass das sehr einfache Dispatch-Konzept nicht mehr ausreicht und erweitert werden muss. Da `minerva` sämtliche Dispatching-Aufgaben lediglich an `gnd` oder die Applikation delegiert, lässt sich für solche Fälle problemlos eine eigene Alternative zu `minerva` bereitstellen.
+
+# Refernz-Architektur
 
 Im Folgenden wird die in den Beispielen verwendete Architektur beschrieben.
 Eine Applikation ist eine plattformunabhängige, von Hand geschriebene Klasse (`Application`), welche in der plattform-abhängigen main-Funktion instanziiert wird. Die Module - die Empfänger aller Messages, Signale und Timeouts, welche durch die Module-ID referenziert werden - sind ebenfalls von Hand geschrieben. Das Dispatching geschieht über Convention over Configuration mittels des Funktions-Templates `gnd::dispatch`; es ist dazu nicht erforderlich, dass eine Modul-Klasse ein Interface implementiert. Es empfiehlt sich aber, dass Module von Basisklassen erben; so kann u.a. die Timer-Infrastruktur gekapselt werden.
