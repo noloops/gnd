@@ -14,39 +14,6 @@ Ein schlankes, platform-unabhängiges C++17-Framework für Bare-Metal-Firmware, 
 | Timer | `gnd/timer/TimeoutManager.h`, `Timer.h` | Timeouts ohne Obergrenze für die Anzahl Timer (Timer liegen im Modul), überlaufsicher, ohne Scheduler |
 | Dispatch | `gnd/Dispatch.h` | `RawMsg` an `handler.handleMsg(T const&)`, Timeout an `handler.handleTimeout(TimerId)` übergeben |
 
-## Kurzbeispiel
-
-```cpp
-static std::array<std::uint8_t, 256U> storage {};
-gnd::buffer::MessageBuffer buffer {storage};
-
-// Sende-Schnittstelle der Applikation: RawMsg erzeugen (alle Typpruefungen) und entscheiden, wohin sie geht
-template <config::ModuleId kReceiver, typename TMsg>
-[[nodiscard]] bool send(TMsg const& msg) {                          // false: buffer full
-    return buffer.push(gnd::makeRawMsg<kReceiver>(msg));     // oder direkt: dispatch<TMsg>(rawMsg, handler)
-}
-
-// Producer (z.B. ISR)
-bool const stored {send<config::ModuleId::Controller>(TemperatureMeasured {2150, 0U})};
-
-// Dimensionierung: höchster Füllstand seit dem letzten Aufruf (> capacity(): Überlauf), danach neue Messung
-std::size_t const peak {buffer.takePeak()};
-
-// Consumer
-gnd::RawMsg rawMsg {};
-while (buffer.peek(rawMsg)) {
-    switch (rawMsg.typeId) {
-        case gnd::TypeIdOf<TemperatureMeasured>::kValue:
-            gnd::dispatch<TemperatureMeasured>(rawMsg, controller);   // ruft controller.handleMsg(msg)
-            break;
-        default:
-            break;
-    }
-    buffer.release();
-}
-```
-
-Das vollständige Beispiel steht in [projects/pc_basic](projects/pc_basic).
 
 ## Devcontainer
 
