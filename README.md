@@ -14,12 +14,136 @@ Ein schlankes, platform-unabhängiges C++17-Framework für Bare-Metal-Firmware, 
 | Timer | `gnd/timer/TimeoutManager.h`, `Timer.h` | Timeouts ohne Obergrenze für die Anzahl Timer (Timer liegen im Modul), überlaufsicher, ohne Scheduler |
 | Dispatch | `gnd/Dispatch.h` | `RawMsg` an `handler.handleMsg(T const&)`, Timeout an `handler.handleTimeout(TimerId)` übergeben |
 
+# Einführung
 
-## Devcontainer
+`extern/gnd`, `extern/minerva` und `extern/kojin` sind Bausteine für Bare-Metal-Firmware mit wenig Overhead, welche leicht verständlich ist, sich gut debuggen und statisch analysieren lässt. Unterstützt wird bewusst nur ein einfaches Scheduling mit einer oder – unter Einsatz von PendSV, jedoch ohne SVC – mit zwei Prioritäten. Mit `kojin` ergänzt ein schlanker Code-Generator die beiden Bibliotheken `gnd` und `minerva`, wobei als Input lediglich einfache Textdateien mit Modul-Definitionen dienen. Unter anderem dadurch lässt sich der Code gut mit KI-Unterstützung entwickeln. Die Implementierung erfolgt in C++17 mit dem Ziel vollständiger Konformität zu MISRA C++:2023.
+
+Das Repository gnd wird später nur noch Beispiele enthalten, die demonstrieren, wie die Bausteine zusammenspielen. Die beiden Beispiele example1 und example2 setzen als Hardware auf ein NUCLEO-H533RE, wobei das zweite zusätzlich das Sensor-Shield X-NUCLEO-IKS4A1 nutzt. Beide lassen sich ebenso als Simulation auf dem PC ausführen. Funktionalität, die in Produkten eingesetzt wird, gehört grundsätzlich in eigene Git-Submodule. Vorläufig liegen `gnd`, `minerva`, `minerva-h533` und `kojin` jedoch als gewöhnliche Ordner unter `extern/`, damit sie sich leichter überarbeiten lassen, ohne bei jeder Änderung mehrere Repositories anpassen zu müssen.
+## gnd
+Das künftige Git-Submodul `gnd` bildet das Fundament. Es stellt plattformunabhängige Basismodule für Messages, Buffer, Timer und Dispatch bereit, ergänzt um Asserts und eine Fehlerbehandlung ohne Exceptions. Mit diesen Elementen lassen sich unterschiedliche Bare-Metal-Architekturen umsetzen – und genau darin liegt der Unterschied zu einem Framework: Ein Framework gibt die Struktur vor, übernimmt die Kontrolle über den Programmablauf und ruft den Applikationscode an festgelegten Stellen auf. Produkte stellen jedoch sehr unterschiedliche Anforderungen an Reaktionszeit, Prioritäten und Energieverbrauch, sodass eine für ein Produkt ideale Lösung für ein anderes ungeeignet sein kann. `gnd` gibt deshalb weder einen Scheduler noch eine feste Message-Architektur vor. Stattdessen wurden seine Komponenten so entworfen, dass sich auch grundverschiedene Systemdesigns mit geringem Aufwand daraus zusammensetzen lassen.
+
+Der Umfang von `gnd` ist bewusst klein gehalten; die Bibliothek besteht aus knapp zwanzig Units. Eine solche Codebasis mit klar umrissenem Inhalt ändert sich selten, sodass einzelne Releases lange gültig bleiben. Deshalb genügt es, dass `gnd` eine einzige Versionsnummer trägt und jeder Nutzer exakt diese Version verlangt. Ein `static_assert` vergleicht beim Kompilieren die erwartete mit der vorhandenen Nummer und bricht den Build bei einer Abweichung ab. Komplexe Regeln zur Kompatibilität zwischen verschiedenen Ständen sind somit überflüssig. Wechselt ein Produkt auf eine neue Version, müssen unter Umständen auch andere Submodule nachgezogen werden – bei einer stabilen Bibliothek kommt dies aber nur selten vor. Eine solche statische Versionis-Kontrolle wird auch für `minerva` und dem von `kojin` generierten Code eingesetzt.
+
+Eine Hauptaufgabe von `gnd` besteht darin, die Grundfunktionalität für das Messaging – inklusive Buffering und Dispatching – bereitzustellen. Eine Message ist dabei eine `struct`-Instanz, die asynchron an ein Modul gesendet wird. Die Referenzierung der Module erfolgt über ein Enum, das die Applikation in einem Konfigurations-Header definiert. Ein weiterer Konfigurations-Header stellt ein template-basiertes Typsystem bereit, mit dem sich zur Kompilierzeit und ohne RTTI für jedes Message-`struct` eine eindeutige Typ-ID ermitteln lässt. Für reine Ereignisse ohne Nutzdaten gibt es zusätzlich Signale, die lediglich aus dem Empfänger sowie einem Wert aus einem weiteren konfigurierbaren Enum bestehen.
+
+Dass eine Bibliothek Konfigurations-Header der Applikation einbindet, ist bei Bare-Metal-Firmware der Normalfall: Das System wird als Ganzes gebaut, sodass alle Module und Messages bereits beim Kompilieren feststehen. `gnd` setzt globale Konfigurations-Header konsequent ein und nutzt damit einen zentralen Vorteil eingebetteter Systeme – den statisch und vollständig bekannten Ausführungskontext.
+## minerva
+Das künftige Git-Submodul `minerva-h533` enthält die Treiber für den STM32H533, etwa für Interrupt-Eingänge, I2C, UART und den System-Tick. Sie greifen über einen aus der SVD-Datei generierten Register Access Layer direkt auf die Peripherie zu und verzichten vollständig auf HAL und LL von ST. Im Produkt werden diese Treiber hinter einem minimalistischen, produktspezifischen Abstraction-Layer verborgen, sodass die Applikation sie nie direkt verwendet. Daraus ergibt sich eine Freiheit, die vielen Treiber-Bibliotheken fehlt: Die Treiber-Klassen müssen kein plattformübergreifendes Interface anbieten. Ein solches Interface zwingt zum kleinsten gemeinsamen Nenner aller Mikrocontroller und verdeckt gerade jene Fähigkeiten, die eine Peripherie besonders macht. Ohne diese Vorgabe darf sich ein Treiber gezielt nach der Hardware richten und auch Spezialfälle abdecken – etwa eine Drehzahlmessung, die einen bestimmten Timer-Typ voraussetzt. Die Anpassung an die Anforderungen des Produkts übernimmt der darüberliegende Abstraction-Layer: Da er produktspezifisch ist, bleibt er schlank; statische Konfiguration kann so konsequent aus dessen Interface ausgeschlossen werden.
+
+Für Upcalls – also Meldungen eines Treibers an die Applikation – wird das reguläre Messaging eingesetzt. Ein Treiber sendet direkt aus seiner Interrupt-Routine eine Message, etwa wenn ein Eingang seinen Zustand ändert oder die UART ein Byte empfängt; die Applikation verarbeitet diese später asynchron wie jede andere Message oder jedes Signal. Ein separater Callback-Mechanismus ist dadurch überflüssig: Es lassen sich dasselbe Routing und Buffering wie für alle anderen Messages nutzen.
+
+`minerva` stellt die Message-Typen sowie die statische Dispatch-Funktionalität für diese Upcalls bereit – konkret ein statisches Methoden-Template für Messages und eine statische Methode für Signale. Als reine Schnittstellen-Definition ist `minerva` plattformunabhängig und wird künftig in einem eigenen Git-Submodul versioniert. Wichtig dabei ist, dass `minerva` keine festen Upcall-Interfaces vorschreibt, sondern lediglich die Message-Typen definiert, die eine Treiber-Bibliothek nutzen kann. Dieser Umstand muss bei der Portierung auf eine andere Treiber-Bibliothek berücksichtigt werden.
+
+In den Beispielen nutzt nicht nur die Treiberschicht, sondern die gesamte Applikation die Dispatch-Funktionalität von `minerva`. Dieser Ansatz ist einfach und pragmatisch, da ein Routing der eingehenden Messages ohnehin erforderlich ist. Gibt es zudem nur eine einzige zentrale Dispatch-Methode, entfällt das Risiko, dass einzelne Firmware-Teile versehentlich eine falsche Variante aufrufen.
+
+Es stellt sich die Frage, warum `minerva` nicht direkt Teil von `gnd` ist. Der Grund liegt darin, dass die Anforderungen verschiedener Produktfamilien so weit auseinandergehen können, dass das sehr einfache Dispatch-Konzept nicht mehr ausreicht und erweitert werden muss. Da `minerva` sämtliche Dispatching-Aufgaben lediglich an `gnd` oder die Applikation delegiert, lässt sich für solche Fälle problemlos eine eigene Alternative zu `minerva` bereitstellen.
+
+Im Folgenden wird die in den Beispielen verwendete Architektur beschrieben.
+Eine Applikation ist eine plattformunabhängige, von Hand geschriebene Klasse (`Application`), welche in der plattform-abhängigen main-Funktion instanziiert wird. Die Module - die Empfänger aller Messages, Signale und Timeouts, welche durch die Module-ID referenziert werden - sind ebenfalls von Hand geschrieben. Das Dispatching geschieht über Convention over Configuration mittels des Funktions-Templates `gnd::dispatch`; es ist dazu nicht erforderlich, dass eine Modul-Klasse ein Interface implementiert. Es empfiehlt sich aber, dass Module von Basisklassen erben; so kann u.a. die Timer-Infrastruktur gekapselt werden.
+
+Eine Applikation, welche nur eine Priorität und keine Signale verwendet, benötigt nur drei public-Methoden: `start`, `work` und `push` (`default`- und `deleted`-Methoden sind weggelassen):
+```
+class Application final {
+public:
+	void start() noexcept;
+	void push(gnd::RawMsg const& rawMsg) noexcept;
+	void work() noexcept;
+};
+```
+`start` und `work` werden aus der main-Funktion aufgerufen, `start` nur einmal vor dem Einschalten der Interrupts, `work` danach in einer Endlosschleife, in der die gepufferten Messages und anstehende Timeouts dispatcht werden. `push` kann aus jedem Kontext aufgerufen werden; die Methode speichert die übergebene Message einfach in einem Buffer (`gnd::buffer::MessageBuffer`). Bei nur einer Priorität reicht ein einzelner Buffer aus; dieser kann ebenfalls direkt als Member von `Application` implementiert werden. Der Parameter von `push` definiert einen Empfänger und die Typ-ID der Message und referenziert einen Speicherbereich:
+```
+    struct RawMsg final {
+        config::ModuleId receiver {};
+        TypeId typeId {};
+        std::uint16_t size {0U};
+        void const* pData {nullptr};
+    };
+```
+Auf eine Klasse mit Kapselung wird absichtlich verzichtet, denn dieser Typ wird nur im Scheduling eingesetzt; für das Routing muss `RawMsg::receiver` zudem nur gelesen werden.
+Für `pData` wurde mit Absicht `void const*` eingesetzt, denn auf einen `void`-Pointer lässt sich keine Zeigerarithmetik anwenden, die MISRA hier untersagt.
+
+
+Eine solche Applikation mit nur einer Priorität kann mit einer sehr einfachen main-Funktion auskommen:
+```
+namespace {
+    app::Application* g_pApplication {nullptr};
+}
+
+int main() {
+    psal::h533::Board::init();
+
+    static app::Application application {};
+    g_pApplication = &application;
+    application.start();
+
+    psal::h533::Board::enableInterrupts();
+
+    while (true) {
+        application.work();
+    }
+}
+
+namespace minerva {
+    void Dispatcher::sendRawMsg(gnd::RawMsg const& rawMsg) noexcept {
+        app::app_assert(g_pApplication != nullptr, app::AppAssertId::NoApplication);
+        g_pApplication->push(rawMsg);
+    }
+}
+```
+Nach der Initialisierung ruft die Endlosschleife nur noch `work` auf. Der Prozessor arbeitet dabei in dieser vereinfachten Version ununterbrochen, auch wenn nichts zu tun ist.
+
+Die eigentliche Verbindung zwischen Sendern und `Application` stellt `Dispatcher::sendRawMsg` her. `minerva` deklariert diese Methode nur und überlässt ihre Definition der Applikation, die sie genau einmal implementiert. Der Linker verbindet so den Aufruf in `minerva` mit der Implementierung im Produkt; diese Link-Time-Polymorphie kommt ohne virtuelle Methoden und ohne Registrierung zur Laufzeit aus. Aufgerufen wird `sendRawMsg` ausschliesslich von `Dispatcher::sendMsg`.
+
+Module können direkt als Member von `Application` implementiert werden, im Sinne einer Objektkomposition. Es ist aber bei komplexeren Applikationen sinnvoll, `Application` weiter zu strukturieren. So besitzt in example1 und example2 `Application` die beiden Member `ApplicationHighPrio` und `ApplicationLowPrio`, welche ihrerseits die Module besitzen.
+
+Damit das Routing der Messages, Signale und Timeouts nicht fehleranfällig von Hand geschrieben werden muss, können in den `kojin`-Definitionen Modul-Gruppen definiert werden. Für jede solche Gruppe wird dann ein `struct` generiert, etwa in example2 für die Module hoher Priorität:
+```
+struct HighPrioModules final {
+    app::Stts22hModule stts22hModule;
+    app::Lps22dfModule lps22dfModule;
+    app::Sht40Module sht40Module;
+    app::Lsm6dsv16xModule lsm6dsv16xModule;
+};
+```
+
+Zusätzlich wird eine statische Klasse `HighPrioModulesDispatch` generiert, welche das Routing implementiert, z.B. für Messages:
+```
+static void route(HighPrioModules& modules, gnd::RawMsg const& rawMsg) noexcept;
+```
+
+Diese erhält über `rawMsg` eine Message und ruft mittels `gnd::dispatch` die passende (potentiell überladene) `handleMsg`-Methode des Moduls auf. Existiert keine passende Methode, dann kommt es zu einem Assert. Dies ist in jedem Fall sinnvoll, denn die Applikation kompiliert gar nicht, wenn versucht wird, einem Modul eine Message zu schicken, die es nicht verarbeitet. Dies wird durch von `kojin` generierte Type-Traits (siehe `TypeIdOf`) ermöglicht, welche in `gnd::dispatch` mit einem `static_assert` überprüft werden:
+```
+template <typename TMsg, typename THandler>
+inline void dispatch(RawMsg const& rawMsg, THandler& handler) noexcept {
+    static_assert(std::is_trivially_copyable_v<TMsg>, "TMsg must be trivially copyable");
+    static_assert(std::is_standard_layout_v<TMsg>, "TMsg must be standard layout");
+    static_assert(TypeIdOf<TMsg>::kValue != TypeId {}, "type id 0 is reserved");
+
+    bool const matches {(rawMsg.typeId == TypeIdOf<TMsg>::kValue) && (rawMsg.size == sizeof(TMsg))};
+
+    gnd_dispatcher_assert(matches, rawMsg.receiver, rawMsg.typeId);
+
+    TMsg msg {};
+    internal::CopyBytes::copyBytes(&msg, rawMsg.pData, sizeof(TMsg));
+    handler.handleMsg(msg);
+}
+```
+
+Mit `internal::CopyBytes::copyBytes` wird dabei mittels `memcpy` der über `RawMsg` referenzierte Blob in eine `TMsg`-Instanz auf dem Stack kopiert. Dieser Kopier-Vorgang ist erforderlich, da eine alternative Lösung – etwa mit `reinterpret_cast` – nicht MISRA-konform wäre. Für das `memcpy` ist eine MISRA-Deviation erforderlich (siehe `misra-deviations.md`). Der Zugriff auf die statische Klasse `CopyBytes` ist eingeschränkt, sodass nur das obige `dispatch`-Template und die `MessageBuffer`-Klasse auf `CopyBytes::copyBytes` Zugriff haben.
+
+Ein grosser Vorteil der generierten Modulgruppen-Structs wie `HighPrioModules` ist, dass diese per Aggregat-Initialisierung beliebig initialisiert werden können; der generierte Code muss die Konstruktor-Parameter nicht kennen, so z.B. in `ApplicationHighPrio` von example2:
+```
+kojin::HighPrioModules m_modules {Stts22hModule {m_timeoutManager, m_i2c1Bus},
+                                  Lps22dfModule {m_timeoutManager, m_i2c1Bus},
+                                  Sht40Module {m_timeoutManager, m_i2c1Bus},
+                                  Lsm6dsv16xModule {m_timeoutManager, m_i2c1Bus}};
+```
+
+# Devcontainer
 
 Die Toolchain läuft in einem Container (WSL 2 + Docker): Ubuntu 26.04 LTS mit der STM32CubeCLT 1.23.0 (Firmware), Clang 22 (alles, was auf dem PC läuft) und Python mit den Paketen der Tools. Auf Windows braucht es nur VS Code, WSL, Docker und für das Board usbipd-win; Compiler, CMake oder Python werden dort nicht gebraucht (ausser für den [msgflow-Viewer](tools/msgflow_viewer/README.md)). Beschrieben in [.devcontainer/Dockerfile](.devcontainer/Dockerfile).
 
-### Einrichten
+## Einrichten
 
 Ist WSL 2 mit einer Linux-Distribution (Debian, Ubuntu oder eine andere) schon eingerichtet, weiter bei Punkt 5. Erprobt ist Debian 13 mit Docker Engine.
 
