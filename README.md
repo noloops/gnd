@@ -290,15 +290,6 @@ cmake --build --preset Debug
 
 Ergebnis: `example1_h533.elf` und `.hex`. Bausteine: Treiber in [extern/minerva-h533/targets/h533/minerva/drv](extern/minerva-h533/targets/h533/minerva/drv), Dispatcher in [extern/minerva/src/minerva](extern/minerva/src/minerva), ST-Header in [extern/minerva-h533/third_party/st](extern/minerva-h533/third_party/st). Details in [docs/EXAMPLE1.md](docs/EXAMPLE1.md).
 
-## Statische Analyse
-
-- **Axivion** ist die Referenz für MISRA C++:2023.
-- Lokal: die Warnungen aus [cmake/Warnings.cmake](cmake/Warnings.cmake) (`-Werror`, GCC und Clang), `clang-tidy` (Konfiguration in [.clang-tidy](.clang-tidy)), `clang-format` ([.clang-format](.clang-format)).
-
-  ```
-  clang-tidy -p build/Debug --extra-arg=-Wno-unused-command-line-argument <dateien>
-  ```
-
 ## Doku
 
 - [docs/PLAN.md](docs/PLAN.md): Design und Entscheidungen
